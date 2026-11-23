@@ -843,6 +843,16 @@ const en = {
     },
   },
   placeholder: "Photo coming soon",
+  saved: {
+    metaTitle: "Saved designs — Dar Rida",
+    title: "Saved designs",
+    empty: "Nothing saved yet.",
+    emptyBody: "Tap the heart on a design to keep it here.",
+    save: "Save {name}",
+    remove: "Remove",
+    removed: "No longer available",
+    guestNote: "Saved on this device. Sign in to keep them on every device.",
+  },
   account: {
     metaTitle: "Your account",
     link: "Account",

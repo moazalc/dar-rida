@@ -15,6 +15,8 @@ import { cartCount as readCartCount } from "@/lib/cart";
 import { getUnitPreference } from "@/lib/unit-preference";
 import { getCountryChoice } from "@/lib/country";
 import { getHouse } from "@/lib/house";
+import { SavedProvider } from "@/components/providers/saved-provider";
+import { getCustomer } from "@/lib/customers";
 import { getSessionUser } from "@/lib/customers";
 import { siteUrl } from "@/lib/stripe";
 
@@ -49,6 +51,8 @@ export default async function RootLayout({
     getSessionUser().catch((error) => (console.error("Reading the session failed", error), null)),
     getHouse(locale),
   ]);
+  const customer = user ? await getCustomer().catch(() => null) : null;
+  const savedIds = customer ? (customer.saved ?? []).map((d) => (typeof d === "object" ? d.id : d)) : null;
 
   // Visitor counts for the admin dashboard, only once Umami is set up (UMAMI_URL, UMAMI_WEBSITE_ID).
   const umamiUrl = process.env.UMAMI_URL?.replace(/\/$/, "");
@@ -61,6 +65,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col">
         <DirectionProvider direction={dir}>
           <I18nProvider value={{ locale, dir, dict, locales: locales.filter(isRoutableLocale) }}>
+            <SavedProvider account={savedIds}>
             <UnitProvider key={unit.locked ? "cm-only" : "any-unit"} initial={unit.unit} locked={unit.locked}>
               <SiteHeader cartCount={cartCount} signedIn={Boolean(user)} country={country} countryChosen={chosen} whatsappUrl={house.whatsappUrl} />
               <main id="main" className="flex-1">
@@ -68,6 +73,7 @@ export default async function RootLayout({
               </main>
               <SiteFooter dict={dict} country={country} whatsappUrl={house.whatsappUrl} />
             </UnitProvider>
+            </SavedProvider>
           </I18nProvider>
         </DirectionProvider>
         {umamiUrl && umamiSite ? <Script src={umamiScript} data-website-id={umamiSite} strategy="afterInteractive" /> : null}

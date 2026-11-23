@@ -393,6 +393,10 @@ export interface Customer {
   email: string;
   name?: string | null;
   phone?: string | null;
+  /**
+   * Her wishlist.
+   */
+  saved?: (number | Design)[] | null;
   profiles?:
     | {
         name: string;
@@ -994,6 +998,7 @@ export interface CustomersSelect<T extends boolean = true> {
   email?: T;
   name?: T;
   phone?: T;
+  saved?: T;
   profiles?:
     | T
     | {

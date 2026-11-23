@@ -16,11 +16,14 @@ Mock-ups: the design canvas artifact (claude.ai/artifact/QHKxrFcSoGp3jJFH9Ez5ZD)
 - Header, phone menu, search panel, first-visit note, market sheet, footer (f33ec81).
 - Collection with tags + side filters (daf57ec). Product page A + signature drawing (2c18e51).
 - Bag, discount codes, gift/WhatsApp at Stripe, order confirmed + timeline (8534bba). LYD display for Libya.
+- Track order + order view + measurement edits (548cdc7).
+- Wishlist started: lib/saved.ts, SavedProvider in layout, SaveButton, saved actions, customers.saved. NOT DONE: hearts on cards/product page, the /saved page.
 - Not verified locally: a real Stripe checkout (no Stripe keys locally). Test on staging: coupon, custom fields, webhook saving gift fields.
 
 ## Schema changes waiting for one migration (run `pnpm payload migrate:create redesign_pages` before staging)
 - store-settings: `house` group (whatsapp, email, replyTime, hours), `appointments` group (videoMinutes, homeFee, homeCities), `showLyd`.
 - New collections: `tags`, `discount-codes`. designs: `tagline`, `tags`, `priceLyd`. carts: `discountCode`, lines `priceSeen`/`currencySeen`.
+- customers: `saved`.
 - orders: `discount`, `discountCode`, `gift`, `giftNote`, `whatsappUpdates`.
 
 ## Next

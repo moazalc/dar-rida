@@ -47,6 +47,14 @@ export const Customers: CollectionConfig = {
       ],
     },
     {
+      name: "saved",
+      label: "Saved designs",
+      type: "relationship",
+      relationTo: "designs",
+      hasMany: true,
+      admin: { readOnly: true, description: "Her wishlist." },
+    },
+    {
       name: "profiles",
       label: "Saved measurements",
       type: "array",

@@ -145,3 +145,48 @@ export async function searchDesigns(query: string, locale: Locale): Promise<Shop
   const { docs } = await payload.find({ collection: "designs", where: { id: { in: ids } }, sort: "sortOrder", locale, depth: 1, limit: 100 });
   return docs.map(shop(await shopView())).filter((d) => d.price !== null);
 }
+
+export type SavedCard = {
+  id: number;
+  slug: string;
+  code: string;
+  name: string;
+  cut: string | null;
+  price: number | null;
+  currency: Currency;
+  localPrice: ShopDesign["localPrice"];
+  image: { url: string; alt: string } | null;
+  drawing: Design["drawing"];
+  /** "removed": switched off by the owner; "notHere": no price in her market. */
+  state: "ok" | "removed" | "notHere";
+};
+
+/** Saved designs in the given order. Deleted ones drop out; switched-off or unpriced ones stay, marked. */
+export async function listSavedDesigns(ids: number[], locale: Locale): Promise<SavedCard[]> {
+  if (!ids.length) return [];
+  const payload = await payloadClient();
+  const { docs } = await payload.find({ collection: "designs", where: { id: { in: ids } }, locale, depth: 1, limit: ids.length });
+  const view = await shopView();
+  const byId = new Map(docs.map((d) => [d.id, d]));
+  return ids.flatMap((id) => {
+    const d = byId.get(id);
+    if (!d) return [];
+    const s = toShop(d, view.market, view.lyd);
+    const state: SavedCard["state"] = d.active === false ? "removed" : s.price === null ? "notHere" : "ok";
+    return [
+      {
+        id: s.id,
+        slug: s.slug,
+        code: s.code,
+        name: s.name,
+        cut: s.cut,
+        price: s.price,
+        currency: s.currency,
+        localPrice: s.localPrice,
+        image: s.images[0] ? { url: s.images[0].url, alt: s.images[0].alt } : null,
+        drawing: s.drawing,
+        state,
+      },
+    ];
+  });
+}
