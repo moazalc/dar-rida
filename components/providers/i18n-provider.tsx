@@ -8,6 +8,8 @@ type I18nContextValue = {
   locale: Locale;
   dir: Direction;
   dict: Dictionary;
+  /** Languages the visitor can switch to (published, or all while ALL_LOCALES=1). Resolved on the server. */
+  locales: readonly Locale[];
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);

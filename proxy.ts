@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { adminRoute } from "@/lib/admin-route";
-import { routeLocale } from "@/lib/i18n/routing";
+import { passThrough, routeLocale } from "@/lib/i18n/routing";
 
 /**
  * Before launch, the whole site sits behind the browser's own login box when
@@ -39,7 +39,7 @@ export function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
   // The API is gated above but never rewritten.
-  if (pathname.startsWith("/api/")) return NextResponse.next();
+  if (pathname.startsWith("/api/")) return passThrough(request);
 
   const admin = adminRoute();
   const under = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
@@ -63,7 +63,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(url, { headers: { "Cache-Control": "no-store" } });
   }
   // Shop pages: the language comes from the address (/en/…, /ar/…); see lib/i18n/routing.ts.
-  return routeLocale(request) ?? NextResponse.next();
+  return routeLocale(request) ?? passThrough(request);
 }
 
 export const config = {

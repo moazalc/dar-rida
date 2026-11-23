@@ -55,3 +55,23 @@ describe("routeLocale", () => {
     expect(location(routeLocale(req("/arrivals")))).toBe("https://darrida.net/en/arrivals");
   });
 });
+
+describe("routing leftovers", () => {
+  it("language redirects are not cached across visitors", () => {
+    const res = routeLocale(req("/faq"));
+    expect(res?.headers.get("cache-control")).toBe("private, no-store");
+    expect(res?.headers.get("vary")).toBe("Accept-Language, Cookie");
+  });
+
+  it("drops x-dr headers a browser sends on paths without a language", async () => {
+    const { passThrough } = await import("@/lib/i18n/routing");
+    const res = passThrough(req("/api/x", { "x-dr-locale": "ar", "x-dr-path": "/evil" }));
+    expect(res.headers.get("x-middleware-request-x-dr-locale")).toBeNull();
+    expect(res.headers.get("x-middleware-override-headers") ?? "").not.toContain("x-dr-locale");
+  });
+
+  it("a prefixed path overrides x-dr headers a browser sends", () => {
+    const res = routeLocale(req("/en/faq", { "x-dr-locale": "ar" }));
+    expect(res?.headers.get("x-middleware-request-x-dr-locale")).toBe("en");
+  });
+});

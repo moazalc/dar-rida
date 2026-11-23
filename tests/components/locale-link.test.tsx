@@ -7,7 +7,7 @@ import { render } from "../render";
 describe("LocaleLink", () => {
   it("prefixes the page's language", () => {
     const html = render(
-      <I18nProvider value={{ locale: "ar", dir: "rtl", dict: en }}>
+      <I18nProvider value={{ locale: "ar", dir: "rtl", dict: en, locales: ["en", "ar"] }}>
         <LocaleLink href="/collection">Collection</LocaleLink>
       </I18nProvider>,
     );

@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getLocale, getPathname } from "@/lib/i18n/locale";
 import { alternatesFor } from "@/lib/i18n/seo";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getDirection } from "@/lib/i18n/config";
+import { getDirection, isRoutableLocale, locales } from "@/lib/i18n/config";
 import { cartCount as readCartCount } from "@/lib/cart";
 import { getUnitPreference } from "@/lib/unit-preference";
 import { getCountry } from "@/lib/country";
@@ -58,7 +58,7 @@ export default async function RootLayout({
     <html lang={locale} dir={dir} style={fontVars} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <DirectionProvider direction={dir}>
-          <I18nProvider value={{ locale, dir, dict }}>
+          <I18nProvider value={{ locale, dir, dict, locales: locales.filter(isRoutableLocale) }}>
             <UnitProvider key={unit.locked ? "cm-only" : "any-unit"} initial={unit.unit} locked={unit.locked}>
               <SiteHeader cartCount={cartCount} signedIn={Boolean(user)} />
               <main id="main" className="flex-1">

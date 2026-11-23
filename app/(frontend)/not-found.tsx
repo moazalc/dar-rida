@@ -6,7 +6,8 @@ import { getLocale } from "@/lib/i18n/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary(await getLocale());
-  return { title: `${dict.errors.notFound.title} — ${dict.common.brandName}` };
+  // A missing page has no address of its own to point search engines at.
+  return { title: `${dict.errors.notFound.title} — ${dict.common.brandName}`, alternates: null, robots: { index: false } };
 }
 
 export default async function NotFound() {

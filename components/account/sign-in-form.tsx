@@ -77,7 +77,7 @@ export function SignInForm({ next, google, initialError }: { next: string; googl
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: welcome,
-      errorCallbackURL: `/account/sign-in?next=${encodeURIComponent(next)}&error=google`,
+      errorCallbackURL: localePath(locale, `/account/sign-in?next=${encodeURIComponent(next)}&error=google`),
     });
     if (error) {
       setBusy(false);

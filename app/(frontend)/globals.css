@@ -26,6 +26,8 @@
   --color-espresso: var(--espresso);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
+  --color-success: var(--success);
   --color-line-strong: var(--line-strong);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display), ui-serif, Georgia, serif;
@@ -82,6 +84,8 @@
   /* Measuring lines on the size figure: gold on ivory, a softer gold on the black abaya. */
   --gold: #9a7f57;
   --gold-soft: #dcc69d;
+  --gold-ink: #7d6646;
+  --success: #2f5d3a;
   /* Input borders and other edges that must reach 3:1 (champagne is 1.8:1: decoration only). */
   --line-strong: #857a6e;
 

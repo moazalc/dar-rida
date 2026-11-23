@@ -44,5 +44,20 @@ export function routeLocale(request: NextRequest): NextResponse | null {
   const url = request.nextUrl.clone();
   url.pathname = pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
   url.search = search;
-  return NextResponse.redirect(url, 307);
+  const res = NextResponse.redirect(url, 307);
+  // The target depends on the visitor's cookie and browser languages.
+  res.headers.set("Cache-Control", "private, no-store");
+  res.headers.set("Vary", "Accept-Language, Cookie");
+  return res;
+}
+
+/**
+ * Lets a request through unchanged except for the x-dr-* headers, which only
+ * the proxy may set: a browser sending its own must not pick the language.
+ */
+export function passThrough(request: NextRequest): NextResponse {
+  const headers = new Headers(request.headers);
+  headers.delete(LOCALE_HEADER);
+  headers.delete(PATH_HEADER);
+  return NextResponse.next({ request: { headers } });
 }

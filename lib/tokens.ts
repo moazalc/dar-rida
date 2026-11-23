@@ -17,6 +17,8 @@ export const palette: Swatch[] = [
   { name: "charcoal", hex: "#24211f", use: "Text, primary button", role: "text" },
   { name: "taupe", hex: "#6b645c", use: "Secondary text", role: "text" },
   { name: "destructive", hex: "#9b2c2c", use: "Errors", role: "text" },
+  { name: "success", hex: "#2f5d3a", use: "Done, confirmed", role: "text" },
+  { name: "gold-ink", hex: "#7d6646", use: "Small gold labels (the readable gold)", role: "text" },
   { name: "line-strong", hex: "#857a6e", use: "Input borders, edges", role: "line" },
   { name: "champagne", hex: "#c7b49a", use: "Decorative lines only", role: "decor" },
   { name: "gold", hex: "#9a7f57", use: "Measuring lines, ornament; never text", role: "decor" },

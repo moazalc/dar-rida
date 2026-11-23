@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 const tones = {
   neutral: "border-line-strong text-foreground",
   gold: "border-gold text-foreground",
-  success: "border-[#2f5d3a] text-[#2f5d3a]",
+  success: "border-success text-success",
   danger: "border-destructive text-destructive",
 } as const;
 

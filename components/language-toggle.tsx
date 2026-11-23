@@ -6,7 +6,7 @@ import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { setLocale } from "@/lib/i18n/actions";
-import { localeLabels, localeShortLabels, publishedLocales, switchLocalePath, type Locale } from "@/lib/i18n/config";
+import { localeLabels, localeShortLabels, switchLocalePath, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/components/providers/i18n-provider";
 
 /**
@@ -18,18 +18,18 @@ import { useI18n } from "@/components/providers/i18n-provider";
  * carried by the tooltip and the screen-reader text.
  */
 export function LanguageToggle({ className }: { className?: string }) {
-  const { locale, dict } = useI18n();
+  const { locale, dict, locales: shown } = useI18n();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function switchTo(next: Locale) {
     startTransition(async () => {
       await setLocale(next);
-      router.push(switchLocalePath(window.location.pathname, next) + window.location.search);
+      router.push(switchLocalePath(window.location.pathname, next) + window.location.search + window.location.hash);
     });
   }
 
-  if (publishedLocales.length > 2) {
+  if (shown.length > 2) {
     return (
       <label className={cn("relative inline-flex min-h-11 items-center gap-1.5 text-small", className)}>
         <Languages aria-hidden="true" className="size-4" />
@@ -40,7 +40,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           onChange={(e) => switchTo(e.target.value as Locale)}
           className="appearance-none bg-transparent pe-1"
         >
-          {publishedLocales.map((l) => (
+          {shown.map((l) => (
             <option key={l} value={l} lang={l}>
               {localeLabels[l]}
             </option>
@@ -50,7 +50,7 @@ export function LanguageToggle({ className }: { className?: string }) {
     );
   }
 
-  const next = publishedLocales.find((l) => l !== locale) ?? publishedLocales[0];
+  const next = shown.find((l) => l !== locale) ?? shown[0];
   const action = dict.common.switchLanguage.replace("{language}", localeLabels[next]);
 
   return (
