@@ -29,6 +29,28 @@ const en = {
     more: "Account and help",
   },
   home: {
+    promise: "Abayas cut to your measurements, in our Dubai workshop. One price, everything included.",
+    pause: "Pause the film",
+    play: "Play the film",
+    making: {
+      eyebrow: "The making",
+      title: "From your numbers\nto your door.",
+      chapters: [
+        { numeral: "I", title: "The cloth", body: "Each piece starts as a length of fabric chosen for how it falls, not how it photographs." },
+        { numeral: "II", title: "The cut", body: "Your six measurements become your own pattern. Nothing is cut from a standard size." },
+        { numeral: "III", title: "The detail", body: "Seams finished by hand, a closure that disappears, crystals set one by one where the light finds them." },
+      ],
+      cta: "How it works",
+    },
+    reviews: { eyebrow: "In their words", title: "From women who wear them" },
+    appointment: {
+      eyebrow: "Appointments",
+      title: "Not sure about measuring?",
+      body: "We can check your numbers before we cut, or guide you through them on a video call.",
+      bodyUae: "We can check your numbers before we cut, guide you on a video call, or measure you at home or at your hotel.",
+      cta: "Book an appointment",
+      whatsapp: "Ask on WhatsApp",
+    },
     hero: {
       eyebrow: "Made to order, by hand",
       title: "Quiet elegance,\ntailored for you.",
