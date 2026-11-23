@@ -7,7 +7,7 @@ import { siteUrl } from "@/lib/stripe";
 /** The public pages and every design on sale, once per published language, each listing its other languages. */
 export const dynamic = "force-dynamic";
 
-const pages = ["", "/collection", "/size-guide", "/fabrics", "/shipping", "/returns", "/faq", "/contact", "/privacy", "/terms"];
+const pages = ["", "/collection", "/how-it-works", "/size-guide", "/fabrics", "/appointments", "/shipping", "/returns", "/faq", "/contact", "/care", "/gifts", "/privacy", "/terms"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
