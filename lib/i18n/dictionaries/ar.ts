@@ -42,7 +42,7 @@ const ar: Dictionary = {
       ],
       cta: "كيف نعمل",
     },
-    reviews: { eyebrow: "بكلماتهنّ", title: "من نساء يرتدينها" },
+    reviews: { eyebrow: "بكلماتهنّ", title: "من عميلاتنا" },
     appointment: {
       eyebrow: "المواعيد",
       title: "غير متأكدة من القياس؟",

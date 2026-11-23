@@ -43,7 +43,7 @@ const ru: PartialDictionary = {
       ],
       cta: "Как это работает",
     },
-    reviews: { eyebrow: "Их словами", title: "От женщин, которые их носят" },
+    reviews: { eyebrow: "Их словами", title: "От наших клиенток" },
     appointment: {
       eyebrow: "Запись",
       title: "Сомневаетесь в мерках?",

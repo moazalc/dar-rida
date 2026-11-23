@@ -42,7 +42,7 @@ const fr: PartialDictionary = {
       ],
       cta: "Comment ça marche",
     },
-    reviews: { eyebrow: "Avec leurs mots", title: "Par les femmes qui les portent" },
+    reviews: { eyebrow: "Avec leurs mots", title: "Par nos clientes" },
     appointment: {
       eyebrow: "Rendez-vous",
       title: "Un doute sur vos mesures ?",

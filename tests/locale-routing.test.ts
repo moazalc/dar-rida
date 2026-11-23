@@ -38,10 +38,9 @@ describe("routeLocale", () => {
     expect(routeLocale(req("/ar/"))?.headers.get("x-middleware-request-x-dr-path")).toBe("/");
   });
 
-  it("unpublished locale redirects to english", () => {
-    expect(location(routeLocale(req("/fr/faq?x=1")))).toBe("https://darrida.net/en/faq?x=1");
-    vi.stubEnv("ALL_LOCALES", "1");
+  it("the new languages route like Arabic", () => {
     expect(routeLocale(req("/fr/faq"))?.headers.get("x-middleware-request-x-dr-locale")).toBe("fr");
+    expect(routeLocale(req("/tr/collection"))?.headers.get("x-middleware-request-x-dr-path")).toBe("/collection");
   });
 
   it.each(["/atelier/collections/orders", "/admin", "/api/orders/export", "/media/a.jpg", "/print/orders/1", "/robots.txt", "/sitemap.xml", "/coming-soon"])(

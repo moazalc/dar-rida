@@ -11,7 +11,7 @@ export const defaultLocale: Locale = "en";
  * Languages visitors can see: the language picker, the sitemap and hreflang.
  * The others are wired but wait for their translations (Phase 6).
  */
-export const publishedLocales: readonly Locale[] = ["en", "ar"];
+export const publishedLocales: readonly Locale[] = locales;
 
 /** Published languages, or all of them while ALL_LOCALES=1 (for translation work). */
 export function isRoutableLocale(locale: Locale): boolean {

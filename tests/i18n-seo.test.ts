@@ -8,7 +8,7 @@ describe("alternatesFor", () => {
     expect(a.languages.en).toBe("https://darrida.net/en/collection");
     expect(a.languages.ar).toBe("https://darrida.net/ar/collection");
     expect(a.languages["x-default"]).toBe(a.languages.en);
-    expect(a.languages).not.toHaveProperty("fr");
+    expect(a.languages.fr).toBe("https://darrida.net/fr/collection");
   });
   it("handles the home page", () => {
     const a = alternatesFor("/", "en", "https://darrida.net");

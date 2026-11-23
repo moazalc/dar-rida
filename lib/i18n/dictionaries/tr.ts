@@ -44,7 +44,7 @@ const tr: PartialDictionary = {
       ],
       cta: "Nasıl çalışır",
     },
-    reviews: { eyebrow: "Onların sözleriyle", title: "Giyen kadınlardan" },
+    reviews: { eyebrow: "Onların sözleriyle", title: "Müşterilerimizden" },
     appointment: {
       eyebrow: "Randevular",
       title: "Ölçü almaktan emin değil misiniz?",

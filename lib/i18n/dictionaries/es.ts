@@ -43,7 +43,7 @@ const es: PartialDictionary = {
       ],
       cta: "Cómo funciona",
     },
-    reviews: { eyebrow: "En sus palabras", title: "De mujeres que las llevan" },
+    reviews: { eyebrow: "En sus palabras", title: "De nuestras clientas" },
     appointment: {
       eyebrow: "Citas",
       title: "¿Dudas al medirte?",

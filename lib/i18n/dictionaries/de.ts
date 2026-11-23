@@ -42,7 +42,7 @@ const de: PartialDictionary = {
       ],
       cta: "So funktioniert es",
     },
-    reviews: { eyebrow: "In ihren Worten", title: "Von Frauen, die sie tragen" },
+    reviews: { eyebrow: "In ihren Worten", title: "Von unseren Kundinnen" },
     appointment: {
       eyebrow: "Termine",
       title: "Unsicher beim Messen?",

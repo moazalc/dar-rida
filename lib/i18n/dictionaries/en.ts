@@ -42,7 +42,7 @@ const en = {
       ],
       cta: "How it works",
     },
-    reviews: { eyebrow: "In their words", title: "From women who wear them" },
+    reviews: { eyebrow: "In their words", title: "From our customers" },
     appointment: {
       eyebrow: "Appointments",
       title: "Not sure about measuring?",
