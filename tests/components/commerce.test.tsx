@@ -28,6 +28,13 @@ describe("Price", () => {
     expect(html).not.toContain("$0");
   });
 
+  it("Libya can see the owner's LYD price, with the USD amount that is charged", () => {
+    const html = render(<Price minor={80000} currency="usd" market="libya" labels={labels} local={{ minor: 390000, code: "LYD" }} />);
+    expect(html).toContain("LYD");
+    expect(html).toContain("3,900");
+    expect(html).toContain("Charged as $800 at checkout");
+  });
+
   it("tabby line only in the UAE", () => {
     expect(render(<Price minor={290000} currency="aed" market="uae" labels={labels} showTabby />)).toContain(
       "or 4 payments of AED 725",

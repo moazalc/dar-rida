@@ -330,6 +330,7 @@ const en = {
     includedGlobal: "Shipping, duties and taxes included",
     unavailable: "Not available in your country",
     tabby: "or 4 payments of {amount}",
+    chargedAs: "Charged as {amount} at checkout",
   },
   trust: {
     madeInDubai: "Made to measure in Dubai",

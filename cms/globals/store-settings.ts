@@ -27,6 +27,13 @@ export const StoreSettings: GlobalConfig = {
       admin: { step: 1, description: "The same, for customers shipping to the UAE." },
     },
     {
+      name: "showLyd",
+      label: "Show LYD prices in Libya",
+      type: "checkbox",
+      defaultValue: false,
+      admin: { description: "Libya then sees each design's LYD price (where entered), with the USD amount that is charged." },
+    },
+    {
       name: "orderNotificationEmails",
       label: "Send new-order emails to",
       type: "array",

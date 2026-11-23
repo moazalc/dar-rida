@@ -1,4 +1,4 @@
-import { formatMoney, type Currency, type MarketId } from "@/lib/markets";
+import { formatLocalMoney, formatMoney, type Currency, type MarketId } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 
 export type PriceLabels = {
@@ -6,6 +6,7 @@ export type PriceLabels = {
   includedGlobal: string;
   unavailable: string;
   tabby?: string;
+  chargedAs?: string;
 };
 
 /**
@@ -19,8 +20,11 @@ export function Price({
   market,
   labels,
   showTabby = false,
+  local,
   className,
 }: {
+  /** Libya: the owner's own LYD price, shown first; the market price is what Stripe charges. */
+  local?: { minor: number; code: string } | null;
   minor: number | null;
   currency: Currency;
   market: MarketId | "libya";
@@ -38,8 +42,11 @@ export function Price({
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       <p className="text-h3 font-heading">
-        <bdi>{formatMoney(minor, currency)}</bdi>
+        <bdi>{local ? formatLocalMoney(local.minor, local.code) : formatMoney(minor, currency)}</bdi>
       </p>
+      {local && labels.chargedAs ? (
+        <p className="text-small text-muted-foreground">{labels.chargedAs.replace("{amount}", formatMoney(minor, currency))}</p>
+      ) : null}
       <p className="text-small text-muted-foreground">{market === "global" ? labels.includedGlobal : labels.included}</p>
       {tabby ? <p className="text-small text-muted-foreground">{tabby}</p> : null}
     </div>

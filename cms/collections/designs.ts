@@ -72,6 +72,13 @@ export const Designs: CollectionConfig = {
           min: 0,
           admin: { step: 1, description: "For customers shipping to the UAE. Leave empty and the piece shows as not available in the UAE yet." },
         },
+        {
+          name: "priceLyd",
+          label: "Price (LYD)",
+          type: "number",
+          min: 0,
+          admin: { step: 1, description: "Shown in Libya once LYD is switched on in Store settings. Never converted; Libya still pays the USD price." },
+        },
         { name: "leadTime", type: "text", localized: true, admin: { description: 'e.g. "Ready in 3 weeks"' } },
       ],
     },

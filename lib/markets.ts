@@ -61,6 +61,19 @@ export function formatMoney(minor: number, currency: Currency): string {
     .replace(/ /g, " ");
 }
 
+/** A display-only amount in another currency (the owner's LYD prices): "LYD 3,900". Never charged. */
+export function formatLocalMoney(minor: number, code: string): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: code,
+    currencyDisplay: "code",
+    minimumFractionDigits: minor % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  })
+    .format(minor / 100)
+    .replace(/ /g, " ");
+}
+
 /** The country's name in the visitor's language, e.g. "United Arab Emirates" / "الإمارات العربية المتحدة". */
 export function countryName(country: string, locale: string): string {
   try {

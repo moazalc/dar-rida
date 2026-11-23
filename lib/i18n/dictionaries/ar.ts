@@ -330,6 +330,7 @@ const ar: Dictionary = {
     includedGlobal: "شامل الشحن والرسوم والضرائب",
     unavailable: "غير متوفر في بلدكِ",
     tabby: "أو 4 دفعات بقيمة {amount}",
+    chargedAs: "يُخصم {amount} عند الدفع",
   },
   trust: {
     madeInDubai: "تُفصَّل على مقاسكِ في دبي",

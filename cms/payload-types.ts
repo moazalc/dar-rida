@@ -302,6 +302,10 @@ export interface Design {
    */
   priceAed?: number | null;
   /**
+   * Shown in Libya once LYD is switched on in Store settings. Never converted; Libya still pays the USD price.
+   */
+  priceLyd?: number | null;
+  /**
    * e.g. "Ready in 3 weeks"
    */
   leadTime?: string | null;
@@ -1040,6 +1044,7 @@ export interface DesignsSelect<T extends boolean = true> {
   tags?: T;
   price?: T;
   priceAed?: T;
+  priceLyd?: T;
   leadTime?: T;
   makingDays?: T;
   composition?: T;
@@ -1218,6 +1223,10 @@ export interface StoreSetting {
    * The same, for customers shipping to the UAE.
    */
   customAbayaPriceAed?: number | null;
+  /**
+   * Libya then sees each design's LYD price (where entered), with the USD amount that is charged.
+   */
+  showLyd?: boolean | null;
   orderNotificationEmails?:
     | {
         email: string;
@@ -1567,6 +1576,7 @@ export interface Shipping {
 export interface StoreSettingsSelect<T extends boolean = true> {
   customAbayaPrice?: T;
   customAbayaPriceAed?: T;
+  showLyd?: T;
   orderNotificationEmails?:
     | T
     | {

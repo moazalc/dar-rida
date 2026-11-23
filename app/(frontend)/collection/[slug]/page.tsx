@@ -130,7 +130,7 @@ export default async function DesignPage({ params }: Props) {
               </p>
             </div>
           ) : (
-            <Price minor={design.price} currency={design.currency} market={view} labels={dict.price} />
+            <Price minor={design.price} currency={design.currency} market={view} labels={dict.price} local={design.localPrice} />
           )}
 
           <p className="text-body leading-relaxed text-foreground/85">{design.description}</p>

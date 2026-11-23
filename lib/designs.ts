@@ -4,8 +4,8 @@ import type { Design, Media, Tag } from "@/cms/payload-types";
 import type { FilterTag } from "@/lib/collection-filter";
 import type { Locale } from "@/lib/i18n/config";
 import { designPrice } from "@/lib/cart/pricing";
-import { getMarket } from "@/lib/country";
-import type { Currency, Market } from "@/lib/markets";
+import { getCountry } from "@/lib/country";
+import { marketFor, marketView, toMinor, type Currency, type Market } from "@/lib/markets";
 import { mediaPath } from "@/lib/media";
 import { payloadClient } from "@/lib/payload";
 
@@ -22,6 +22,8 @@ export type ShopDesign = {
   /** In the visitor's market, in minor units; null when it has no price there yet. */
   price: number | null;
   currency: Currency;
+  /** Libya, once the owner switches LYD on and enters one: her LYD price, shown only (the market price is charged). */
+  localPrice: { minor: number; code: "LYD" } | null;
   leadTime: string | null;
   /** Team-set making time; null uses the store default. Server-side only, for the delivery estimate. */
   makingDays: number | null;
@@ -34,7 +36,7 @@ export type ShopDesign = {
   images: { url: string; alt: string; width: number; height: number }[];
 };
 
-function toShop(d: Design, market: Market): ShopDesign {
+function toShop(d: Design, market: Market, lyd: boolean): ShopDesign {
   return {
     id: d.id,
     code: d.code,
@@ -48,6 +50,7 @@ function toShop(d: Design, market: Market): ShopDesign {
       .map((t) => ({ id: t.id, kind: t.kind, name: t.name, swatch: t.swatch ?? null })),
     price: designPrice(d, market),
     currency: market.currency,
+    localPrice: lyd && toMinor(d.priceLyd) !== null ? { minor: toMinor(d.priceLyd)!, code: "LYD" } : null,
     leadTime: d.leadTime ?? null,
     makingDays: d.makingDays ?? null,
     composition: d.composition?.trim() || null,
@@ -61,7 +64,15 @@ function toShop(d: Design, market: Market): ShopDesign {
   };
 }
 
-const shop = (market: Market) => (d: Design) => toShop(d, market);
+const shop = (view: { market: Market; lyd: boolean }) => (d: Design) => toShop(d, view.market, view.lyd);
+
+/** The visitor's market, and whether she sees the owner's LYD prices (Libya, once switched on). */
+async function shopView(): Promise<{ market: Market; lyd: boolean }> {
+  const country = await getCountry();
+  if (marketView(country) !== "libya") return { market: marketFor(country), lyd: false };
+  const settings = await (await payloadClient()).findGlobal({ slug: "store-settings", depth: 0 });
+  return { market: marketFor(country), lyd: Boolean(settings.showLyd) };
+}
 
 const active = { active: { equals: true } } as const;
 
@@ -70,7 +81,7 @@ export async function listDesigns(locale: Locale): Promise<ShopDesign[]> {
   const payload = await payloadClient();
   const { docs } = await payload.find({ collection: "designs", where: active, sort: "sortOrder", locale, depth: 1, limit: 100 });
   // A design with no price in her market is hidden; its own page says so if she has the link.
-  return docs.map(shop(await getMarket())).filter((d) => d.price !== null);
+  return docs.map(shop(await shopView())).filter((d) => d.price !== null);
 }
 
 export async function getDesign(slug: string, locale: Locale): Promise<ShopDesign | null> {
@@ -83,7 +94,7 @@ export async function getDesign(slug: string, locale: Locale): Promise<ShopDesig
     depth: 1,
     limit: 1,
   });
-  return docs[0] ? toShop(docs[0], await getMarket()) : null;
+  return docs[0] ? shop(await shopView())(docs[0]) : null;
 }
 
 /**
@@ -105,11 +116,11 @@ export async function getLook(design: ShopDesign, locale: Locale): Promise<ShopD
     if (docs.length)
       return docs
         .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
-        .map(shop(await getMarket()))
+        .map(shop(await shopView()))
         .filter((d) => d.price !== null);
   }
   const { docs } = await payload.find({ collection: "designs", where: { and: [active, others] }, sort: "sortOrder", locale, depth: 1, limit: 4 });
-  return docs.map(shop(await getMarket())).filter((d) => d.price !== null);
+  return docs.map(shop(await shopView())).filter((d) => d.price !== null);
 }
 
 /** Active designs whose code, name, description or cut match, in either language. */
@@ -132,5 +143,5 @@ export async function searchDesigns(query: string, locale: Locale): Promise<Shop
   const ids = [...new Set(matches.flatMap((m) => m.docs.map((d) => d.id)))];
   if (!ids.length) return [];
   const { docs } = await payload.find({ collection: "designs", where: { id: { in: ids } }, sort: "sortOrder", locale, depth: 1, limit: 100 });
-  return docs.map(shop(await getMarket())).filter((d) => d.price !== null);
+  return docs.map(shop(await shopView())).filter((d) => d.price !== null);
 }

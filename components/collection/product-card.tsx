@@ -3,7 +3,7 @@ import Link from "@/components/locale-link";
 import { DesignTile } from "@/components/collection/design-tile";
 import type { ShopDesign } from "@/lib/designs";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { formatMoney } from "@/lib/markets";
+import { formatLocalMoney, formatMoney } from "@/lib/markets";
 
 const SIZES = "(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 50vw";
 
@@ -58,7 +58,7 @@ export function ProductCard({ design, dict }: { design: ShopDesign; dict: Dictio
             <span className="text-muted-foreground">{dict.market.notHere}</span>
           ) : (
             <>
-              <bdi>{formatMoney(design.price, design.currency)}</bdi>
+              <bdi>{design.localPrice ? formatLocalMoney(design.localPrice.minor, design.localPrice.code) : formatMoney(design.price, design.currency)}</bdi>
               <span className="text-small text-muted-foreground"> · {t.allIncluded}</span>
             </>
           )}
