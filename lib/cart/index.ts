@@ -15,6 +15,9 @@ import { marketFor, type Country, type Currency, type Market } from "@/lib/marke
 import { getCustomer } from "@/lib/customers";
 import { payloadClient } from "@/lib/payload";
 import { deliveryFor, type Delivery } from "@/lib/shipping";
+import { evaluateDiscount, normalizeCode, type DiscountRefusal } from "@/lib/discounts";
+import { customerUsedCode, findDiscountRule } from "@/lib/discounts-server";
+import { marketView } from "@/lib/markets";
 import { unitPrice, type PricedDesign } from "./pricing";
 
 // The bag lives in the database, found by a random token in an httpOnly
@@ -25,7 +28,7 @@ const TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // matches how long untouched bags are kept
 
 export type NewLine =
-  | { kind: "design"; design: number; measurements: Measurements; notes: string; quantity: number }
+  | { kind: "design"; design: number; measurements: Measurements; notes: string; quantity: number; priceSeen?: { minor: number; currency: Currency } | null }
   | { kind: "custom"; config: Config; measurements: Measurements; notes: string; quantity: number };
 
 async function cartToken(): Promise<string | null> {
@@ -140,7 +143,15 @@ export async function addLine(line: NewLine) {
   if (lines.length >= 20) throw new Error("Bag is full");
   lines.push(
     line.kind === "design"
-      ? { kind: "design", design: line.design, measurements: line.measurements, notes: line.notes, quantity: line.quantity }
+      ? {
+          kind: "design",
+          design: line.design,
+          measurements: line.measurements,
+          notes: line.notes,
+          quantity: line.quantity,
+          priceSeen: line.priceSeen?.minor ?? null,
+          currencySeen: line.priceSeen?.currency ?? null,
+        }
       : { kind: "custom", config: line.config, measurements: line.measurements, notes: line.notes, quantity: line.quantity },
   );
   await saveLines(cart, lines);
@@ -185,6 +196,8 @@ export type BagLine = {
   quantity: number;
   /** Minor units of the bag's currency, or null when it can't be bought. */
   unitPrice: number | null;
+  /** Its price when she added it, when that differs from today's (same currency). */
+  priceWas: number | null;
   /** The design is on sale, just not priced in this market yet. */
   unavailableHere: boolean;
   /** Saved before the measurements changed (waist replaced height): measure again before checkout. */
@@ -204,7 +217,11 @@ export type Bag = {
   subtotal: number;
   /** Delivery zone and usual days; null until the country is known or while the bag is empty. Never a fee: it's in the price. */
   delivery: Delivery | null;
-  /** What she pays, minor units: the subtotal, everything included. */
+  /** The code she entered and what it takes off (minor units), when it applies. */
+  discount: { code: string; amount: number } | null;
+  /** The code she entered and why it doesn't apply right now. */
+  discountError: { code: string; reason: DiscountRefusal } | null;
+  /** What she pays, minor units: the subtotal less any discount, everything included. */
   total: number;
   /** Every line can be bought, has today's measurements, and the country is known. */
   ready: boolean;
@@ -257,6 +274,8 @@ export async function priceCart(cart: Cart, locale: Locale, dict: Dictionary, di
       notes: l.notes ?? "",
       quantity: l.quantity,
       unitPrice: price,
+      priceWas:
+        price !== null && typeof l.priceSeen === "number" && l.currencySeen === market.currency && l.priceSeen !== price ? l.priceSeen : null,
       unavailableHere: price === null && onSale,
       needsMeasurements: parseMeasurements(l.measurements) === null,
     };
@@ -298,6 +317,25 @@ export async function priceCart(cart: Cart, locale: Locale, dict: Dictionary, di
 
   const subtotal = lines.reduce((sum, l) => sum + (l.unitPrice ?? 0) * l.quantity, 0);
   const delivery = country && shippingSettings ? deliveryFor(country, shippingSettings) : null;
+
+  // The code is checked again every time: the bag, the market or the date may have changed.
+  let discount: Bag["discount"] = null;
+  let discountError: Bag["discountError"] = null;
+  const code = normalizeCode(cart.discountCode);
+  if (code && lines.length) {
+    const customer = await getCustomer().catch(() => null);
+    const rule = await findDiscountRule(code);
+    const result = evaluateDiscount(rule, {
+      market: marketView(country),
+      currency: market.currency,
+      lines: lines.filter((l) => l.unitPrice !== null).map((l) => ({ designId: l.designId, total: l.unitPrice! * l.quantity })),
+      now: new Date(),
+      customerId: customer?.id ?? null,
+      customerUsedIt: customer && rule?.oncePerCustomer ? await customerUsedCode(customer.id, code) : false,
+    });
+    if (result.ok) discount = { code, amount: result.amount };
+    else discountError = { code, reason: result.reason };
+  }
   return {
     cart,
     lines,
@@ -307,7 +345,9 @@ export async function priceCart(cart: Cart, locale: Locale, dict: Dictionary, di
     currency: market.currency,
     subtotal,
     delivery,
-    total: subtotal,
+    discount,
+    discountError,
+    total: subtotal - (discount?.amount ?? 0),
     ready: lines.length > 0 && delivery !== null && lines.every((l) => l.unitPrice !== null && !l.needsMeasurements),
   };
 }
@@ -318,6 +358,6 @@ export async function emptyCartByToken(token: string) {
   await payload.update({
     collection: "carts",
     where: { token: { equals: token } },
-    data: { lines: [], pendingOrder: null },
+    data: { lines: [], pendingOrder: null, discountCode: null },
   });
 }

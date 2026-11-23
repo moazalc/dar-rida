@@ -13,6 +13,7 @@ import { snapshotLine, type OrderLine } from "@/lib/orders/snapshot";
 import { payloadClient } from "@/lib/payload";
 import { siteUrl, stripeClient } from "@/lib/stripe";
 import { checkoutReturnUrls } from "@/lib/checkout-urls";
+import { getHouse } from "@/lib/house";
 
 export type CheckoutResult = { status: "redirect"; url: string } | { status: "not-ready" } | { status: "error" };
 
@@ -71,6 +72,8 @@ export async function startCheckout(locale: Locale): Promise<CheckoutResult> {
         // One price: shipping and duties are inside the designs' prices.
         shipping: 0,
         shippingZone: bag.delivery!.zone,
+        discount: bag.discount?.amount ?? 0,
+        discountCode: bag.discount?.code,
         total: bag.total,
         // Order emails exist in English and Arabic only; the other languages get English until they are translated.
         locale: locale === "ar" ? "ar" : "en",
@@ -82,7 +85,8 @@ export async function startCheckout(locale: Locale): Promise<CheckoutResult> {
     let session: Stripe.Checkout.Session;
     try {
       const stripeCustomer = customer ? await stripeCustomerFor(stripe, customer, bag.country) : null;
-      session = await createSession(stripe, order, lines, bag, locale, dict, stripeCustomer);
+      const house = await getHouse(locale);
+      session = await createSession(stripe, order, lines, bag, locale, dict, stripeCustomer, Boolean(house.whatsapp));
     } catch (error) {
       // Never leave an order behind that has no way to be paid or expire.
       await payload.delete({ collection: "orders", id: order.id }).catch(() => undefined);
@@ -131,6 +135,7 @@ async function createSession(
   locale: Locale,
   dict: Dictionary,
   stripeCustomer: string | null,
+  whatsapp: boolean,
 ): Promise<Stripe.Checkout.Session> {
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map((l) => ({
     quantity: l.quantity,
@@ -153,8 +158,68 @@ async function createSession(
       payment_intent_data: { metadata: { orderId: String(order.id), orderNumber: order.number ?? "" } },
       // Only the country the bag was priced for, so a market's prices can't ship elsewhere.
       shipping_address_collection: { allowed_countries: [bag.country!] },
+      // A one-off coupon for the code's amount, worked out above from the database, never the browser.
+      ...(bag.discount && bag.discount.amount > 0
+        ? {
+            discounts: [
+              {
+                coupon: (
+                  await stripe.coupons.create({
+                    amount_off: bag.discount.amount,
+                    currency: bag.currency,
+                    duration: "once",
+                    max_redemptions: 1,
+                    name: bag.discount.code,
+                    metadata: { orderId: String(order.id) },
+                  })
+                ).id,
+              },
+            ],
+          }
+        : {}),
       // No shipping line: shipping, duties and taxes are already in each price.
       phone_number_collection: { enabled: true },
+      // Gift options and WhatsApp consent are asked here (lib/orders/extras.ts reads them back).
+      custom_fields: [
+        {
+          key: "gift",
+          label: { type: "custom", custom: dict.checkout.giftLabel.slice(0, 50) },
+          type: "dropdown",
+          optional: true,
+          dropdown: {
+            default_value: "no",
+            options: [
+              { label: dict.checkout.no, value: "no" },
+              { label: dict.checkout.yes, value: "yes" },
+            ],
+          },
+        },
+        {
+          key: "giftnote",
+          label: { type: "custom", custom: dict.checkout.giftNoteLabel.slice(0, 50) },
+          type: "text",
+          optional: true,
+          text: { maximum_length: 255 },
+        },
+        // Only once the house has a WhatsApp number to send from.
+        ...(whatsapp
+          ? [
+              {
+                key: "whatsapp",
+                label: { type: "custom" as const, custom: dict.checkout.whatsappLabel.slice(0, 50) },
+                type: "dropdown" as const,
+                optional: true,
+                dropdown: {
+                  default_value: "no",
+                  options: [
+                    { label: dict.checkout.no, value: "no" },
+                    { label: dict.checkout.yes, value: "yes" },
+                  ],
+                },
+              },
+            ]
+          : []),
+      ],
       // Signed in: Stripe starts with her saved name, phone and address, and
       // saves back anything she changes.
       ...(stripeCustomer

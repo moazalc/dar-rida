@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { Carts } from "./cms/collections/carts";
 import { Customers } from "./cms/collections/customers";
 import { Designs } from "./cms/collections/designs";
+import { DiscountCodes } from "./cms/collections/discount-codes";
 import { Media } from "./cms/collections/media";
 import { Orders } from "./cms/collections/orders";
 import { Tags } from "./cms/collections/tags";
@@ -67,7 +68,7 @@ export default buildConfig({
   },
   // The admin in English or Arabic, as each owner picks under Account.
   i18n: { supportedLanguages: { en, ar }, fallbackLanguage: "en" },
-  collections: [Orders, Customers, Designs, Tags, Media, Users, Carts],
+  collections: [Orders, Customers, Designs, Tags, DiscountCodes, Media, Users, Carts],
   globals: [StoreSettings, Shipping],
   localization: {
     // The shop's languages (lib/i18n/config.ts), so content and site never drift apart.

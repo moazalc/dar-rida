@@ -32,10 +32,15 @@ export const Carts: CollectionConfig = {
         ...measurementsField(),
         { name: "notes", type: "textarea" },
         { name: "quantity", type: "number", required: true, min: 1, max: 10, defaultValue: 1 },
+        // The price she saw when adding it (minor units), only to tell her if it changes. Never charged.
+        { name: "priceSeen", type: "number" },
+        { name: "currencySeen", type: "text" },
       ],
     },
     // The signed-in customer this bag belongs to, so it follows them across devices.
     { name: "customer", type: "relationship", relationTo: "customers", unique: true, index: true },
+    // The discount code she entered, checked again whenever the bag is shown.
+    { name: "discountCode", type: "text" },
     // The checkout this bag last started, so starting a new one can close the old.
     { name: "pendingOrder", type: "relationship", relationTo: "orders" },
   ],

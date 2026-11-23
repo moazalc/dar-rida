@@ -4,6 +4,7 @@ export const ADMIN_ORDER = [
   "customers",
   "designs",
   "tags",
+  "discount-codes",
   "media",
   "store-settings", // Settings
   "shipping",

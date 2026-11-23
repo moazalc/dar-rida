@@ -71,6 +71,7 @@ export interface Config {
     customers: Customer;
     designs: Design;
     tags: Tag;
+    'discount-codes': DiscountCode;
     media: Media;
     users: User;
     carts: Cart;
@@ -85,6 +86,7 @@ export interface Config {
     customers: CustomersSelect<false> | CustomersSelect<true>;
     designs: DesignsSelect<false> | DesignsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    'discount-codes': DiscountCodesSelect<false> | DiscountCodesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
@@ -227,12 +229,17 @@ export interface Order {
   subtotal: number;
   shipping?: number | null;
   shippingZone?: string | null;
+  discount?: number | null;
+  discountCode?: string | null;
   total: number;
   presentmentAmount?: number | null;
   presentmentCurrency?: string | null;
   customerName?: string | null;
   customerEmail?: string | null;
   customerPhone?: string | null;
+  gift?: boolean | null;
+  whatsappUpdates?: boolean | null;
+  giftNote?: string | null;
   /**
    * Set when the customer was signed in at checkout.
    */
@@ -657,6 +664,54 @@ export interface Customer {
   createdAt: string;
 }
 /**
+ * Codes customers can enter in the bag. Leave a limit empty for none.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-codes".
+ */
+export interface DiscountCode {
+  id: number;
+  /**
+   * Letters and numbers, e.g. EID10. Saved in capitals.
+   */
+  code: string;
+  /**
+   * Untick to stop it at once
+   */
+  active?: boolean | null;
+  kind: 'percent' | 'fixed';
+  percent?: number | null;
+  /**
+   * For the UAE. Empty: not valid there.
+   */
+  amountAed?: number | null;
+  /**
+   * For everywhere else. Empty: not valid there.
+   */
+  amountUsd?: number | null;
+  /**
+   * Empty: every market.
+   */
+  markets?: ('uae' | 'libya' | 'global')[] | null;
+  /**
+   * Empty: every design. Otherwise only these designs are discounted.
+   */
+  designs?: (number | Design)[] | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  maxUses?: number | null;
+  /**
+   * Once per customer. Customers must be signed in to use it.
+   */
+  oncePerCustomer?: boolean | null;
+  /**
+   * Paid orders only
+   */
+  uses?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -721,10 +776,13 @@ export interface Cart {
         };
         notes?: string | null;
         quantity: number;
+        priceSeen?: number | null;
+        currencySeen?: string | null;
         id?: string | null;
       }[]
     | null;
   customer?: (number | null) | Customer;
+  discountCode?: string | null;
   pendingOrder?: (number | null) | Order;
   updatedAt: string;
   createdAt: string;
@@ -768,6 +826,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tags';
         value: number | Tag;
+      } | null)
+    | ({
+        relationTo: 'discount-codes';
+        value: number | DiscountCode;
       } | null)
     | ({
         relationTo: 'media';
@@ -887,12 +949,17 @@ export interface OrdersSelect<T extends boolean = true> {
   subtotal?: T;
   shipping?: T;
   shippingZone?: T;
+  discount?: T;
+  discountCode?: T;
   total?: T;
   presentmentAmount?: T;
   presentmentCurrency?: T;
   customerName?: T;
   customerEmail?: T;
   customerPhone?: T;
+  gift?: T;
+  whatsappUpdates?: T;
+  giftNote?: T;
   customer?: T;
   shippingAddress?:
     | T
@@ -1000,6 +1067,27 @@ export interface TagsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discount-codes_select".
+ */
+export interface DiscountCodesSelect<T extends boolean = true> {
+  code?: T;
+  active?: T;
+  kind?: T;
+  percent?: T;
+  amountAed?: T;
+  amountUsd?: T;
+  markets?: T;
+  designs?: T;
+  startsAt?: T;
+  endsAt?: T;
+  maxUses?: T;
+  oncePerCustomer?: T;
+  uses?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -1066,9 +1154,12 @@ export interface CartsSelect<T extends boolean = true> {
             };
         notes?: T;
         quantity?: T;
+        priceSeen?: T;
+        currencySeen?: T;
         id?: T;
       };
   customer?: T;
+  discountCode?: T;
   pendingOrder?: T;
   updatedAt?: T;
   createdAt?: T;

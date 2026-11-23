@@ -6,7 +6,9 @@ import type Stripe from "stripe";
 import { emptyCartByToken } from "@/lib/cart";
 import { isCountry } from "@/lib/markets";
 import { payloadClient } from "@/lib/payload";
+import { checkoutExtras } from "./extras";
 import { sendOrderEmails } from "./notify";
+import { countCodeUse } from "@/lib/discounts-server";
 
 /** What a completed Checkout Session tells us about the customer and the payment. */
 export function paidDetails(session: Stripe.Checkout.Session) {
@@ -29,6 +31,7 @@ export function paidDetails(session: Stripe.Checkout.Session) {
     presentmentCurrency: session.presentment_details?.presentment_currency ?? session.currency ?? null,
     stripePaymentIntentId:
       typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null),
+    ...checkoutExtras(session.custom_fields),
   };
 }
 
@@ -81,6 +84,7 @@ export async function handlePaidSession(session: Stripe.Checkout.Session): Promi
     data: { ...paidDetails(session), stripeCheckoutSessionId: session.id },
   });
   if (order.cartToken) await emptyCartByToken(order.cartToken).catch((error) => payload.logger.error(error));
+  if (order.discountCode) await countCodeUse(order.discountCode).catch((error) => payload.logger.error(error));
   const customerId = typeof order.customer === "object" ? order.customer?.id : order.customer;
   if (customerId) {
     await rememberFirstAddress(payload, customerId, paidDetails(session)).catch((error) =>

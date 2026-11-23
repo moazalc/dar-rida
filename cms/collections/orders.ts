@@ -244,6 +244,8 @@ export const Orders: CollectionConfig = {
         },
         { name: "shipping", label: "Shipping", type: "number", defaultValue: 0, admin: money() },
         { name: "shippingZone", label: "Shipping zone", type: "text", admin: readOnly },
+        { name: "discount", label: "Discount", type: "number", defaultValue: 0, admin: money() },
+        { name: "discountCode", label: "Code", type: "text", admin: readOnly },
         { name: "total", label: "Total", type: "number", required: true, admin: money() },
       ],
     },
@@ -271,6 +273,14 @@ export const Orders: CollectionConfig = {
             { name: "customerPhone", label: "Phone", type: "text", admin: readOnly },
           ],
         },
+        {
+          type: "row",
+          fields: [
+            { name: "gift", label: "Gift (no prices in the box)", type: "checkbox", admin: readOnly },
+            { name: "whatsappUpdates", label: "Agreed to WhatsApp updates", type: "checkbox", admin: readOnly },
+          ],
+        },
+        { name: "giftNote", label: "Card note", type: "textarea", admin: readOnly },
         {
           name: "customer",
           label: "Account",
