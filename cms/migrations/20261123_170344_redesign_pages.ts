@@ -8,6 +8,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_tags_kind" AS ENUM('colour', 'fabric', 'detail', 'occasion');
   CREATE TYPE "public"."enum_discount_codes_markets" AS ENUM('uae', 'libya', 'global');
   CREATE TYPE "public"."enum_discount_codes_kind" AS ENUM('percent', 'fixed');
+  ALTER TYPE "public"."enum_orders_locale" ADD VALUE 'fr';
+  ALTER TYPE "public"."enum_orders_locale" ADD VALUE 'ru';
+  ALTER TYPE "public"."enum_orders_locale" ADD VALUE 'tr';
+  ALTER TYPE "public"."enum_orders_locale" ADD VALUE 'de';
+  ALTER TYPE "public"."enum_orders_locale" ADD VALUE 'es';
   CREATE TABLE "appointments" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"status" "enum_appointments_status" DEFAULT 'new' NOT NULL,
@@ -195,6 +200,12 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   
   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_discount_codes_fk";
   
+  ALTER TABLE "orders" ALTER COLUMN "locale" SET DATA TYPE text;
+  ALTER TABLE "orders" ALTER COLUMN "locale" SET DEFAULT 'en'::text;
+  DROP TYPE "public"."enum_orders_locale";
+  CREATE TYPE "public"."enum_orders_locale" AS ENUM('en', 'ar');
+  ALTER TABLE "orders" ALTER COLUMN "locale" SET DEFAULT 'en'::"public"."enum_orders_locale";
+  ALTER TABLE "orders" ALTER COLUMN "locale" SET DATA TYPE "public"."enum_orders_locale" USING "locale"::"public"."enum_orders_locale";
   DROP INDEX "designs_rels_tags_id_idx";
   DROP INDEX "payload_locked_documents_rels_appointments_id_idx";
   DROP INDEX "payload_locked_documents_rels_reviews_id_idx";

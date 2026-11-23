@@ -5,6 +5,7 @@ import { advanceOrderEndpoint } from "../endpoints/advance-order";
 import { exportOrdersEndpoint } from "../endpoints/export-orders";
 import { formatOrderMoney, measurementsField } from "../fields";
 import { carrierOptions } from "@/lib/orders/fulfilment";
+import { localeLabels, locales } from "@/lib/i18n/config";
 
 export const orderStatuses = [
   { label: "Awaiting payment", value: "pending_payment" },
@@ -316,10 +317,8 @@ export const Orders: CollectionConfig = {
           name: "locale",
           type: "select",
           defaultValue: "en",
-          options: [
-            { label: "English", value: "en" },
-            { label: "Arabic", value: "ar" },
-          ],
+          // The language she shopped in; her emails are sent in it.
+          options: locales.map((code) => ({ label: localeLabels[code], value: code })),
           admin: readOnly,
         },
       ],

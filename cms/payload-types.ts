@@ -256,7 +256,7 @@ export interface Order {
     postalCode?: string | null;
     country?: string | null;
   };
-  locale?: ('en' | 'ar') | null;
+  locale?: ('en' | 'ar' | 'fr' | 'ru' | 'tr' | 'de' | 'es') | null;
   stripeCheckoutSessionId?: string | null;
   stripePaymentIntentId?: string | null;
   paidAt?: string | null;

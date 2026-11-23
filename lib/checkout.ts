@@ -75,8 +75,8 @@ export async function startCheckout(locale: Locale): Promise<CheckoutResult> {
         discount: bag.discount?.amount ?? 0,
         discountCode: bag.discount?.code,
         total: bag.total,
-        // Order emails exist in English and Arabic only; the other languages get English until they are translated.
-        locale: locale === "ar" ? "ar" : "en",
+        // Her emails go out in the language she shopped in.
+        locale,
         cartToken: cart.token,
         customer: customer?.id,
       },

@@ -1,4 +1,5 @@
 import type { AppointmentInput } from "@/lib/appointments";
+import { getDirection, isLocale, localeLabels, type Locale } from "@/lib/i18n/config";
 import type { Order } from "@/cms/payload-types";
 import { describeConfig } from "@/lib/configurator/describe";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -11,6 +12,9 @@ import { CARRIERS, isCarrier } from "./fulfilment";
 // what email clients render reliably, with a text version alongside.
 
 export type Email = { subject: string; html: string; text: string };
+
+/** The language an order's emails go out in: the one she shopped in. */
+export const emailLocale = (value: string | null | undefined): Locale => (isLocale(value) ? value : "en");
 
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -78,8 +82,8 @@ function address(order: Order): string[] {
 /** The confirmation the customer receives, in the language they ordered in. */
 export function customerEmail(order: Order, dict: Dictionary, leadTime: string | null): Email {
   const t = dict.orderEmail;
-  const locale = order.locale === "ar" ? "ar" : "en";
-  const dir = locale === "ar" ? "rtl" : "ltr";
+  const locale = emailLocale(order.locale);
+  const dir = getDirection(locale);
   const number = order.number ?? "";
   const first = order.customerName?.trim().split(/\s+/)[0];
   const greeting = first ? t.greeting.replace("{name}", first) : t.greetingNoName;
@@ -185,7 +189,7 @@ ${line.notes ? `<p style="margin:8px 0 0"><span style="color:${MUTED}">Notes:</s
   const contact = [order.customerName, order.customerEmail, order.customerPhone].filter((s): s is string => Boolean(s));
   const html = shell(
     `<p style="font-family:${SERIF};font-size:28px;margin:0 0 4px">New order ${esc(order.number ?? "")}</p>
-<p style="margin:0 0 18px;color:${MUTED}">${count} ${count === 1 ? "piece" : "pieces"} · ${esc(total)}${paidElsewhere(order) ? ` · paid in ${esc(order.presentmentCurrency!.toUpperCase())}` : ""} · ordered in ${order.locale === "ar" ? "Arabic" : "English"}</p>
+<p style="margin:0 0 18px;color:${MUTED}">${count} ${count === 1 ? "piece" : "pieces"} · ${esc(total)}${paidElsewhere(order) ? ` · paid in ${esc(order.presentmentCurrency!.toUpperCase())}` : ""} · ordered in ${localeLabels[emailLocale(order.locale)]}</p>
 <p style="margin:0 0 18px;color:${MUTED}">${esc(market)} · ${esc(shipping)}</p>
 ${extras.map((e) => `<p style="margin:0 0 10px"><strong>${esc(e)}</strong></p>`).join("")}
 ${linesHtml}
@@ -226,8 +230,8 @@ ${linesHtml}
 /** "Your order is on its way": sent once when the team marks the order shipped, in the language she ordered in. */
 export function shippedEmail(order: Order, dict: Dictionary): Email {
   const t = dict.shippedEmail;
-  const locale = order.locale === "ar" ? "ar" : "en";
-  const dir = locale === "ar" ? "rtl" : "ltr";
+  const locale = emailLocale(order.locale);
+  const dir = getDirection(locale);
   const number = order.number ?? "";
   const first = order.customerName?.trim().split(/\s+/)[0];
   const greeting = first ? t.greeting.replace("{name}", first) : t.greetingNoName;
@@ -298,8 +302,8 @@ export function measurementsChangedEmail(order: Order, lineName: string, before:
 /** After delivery: "how was it?", with her own review link. */
 export function reviewRequestEmail(order: Order, dict: Dictionary, link: string): Email {
   const t = dict.reviewEmail;
-  const locale = order.locale === "ar" ? "ar" : "en";
-  const dir = locale === "ar" ? "rtl" : "ltr";
+  const locale = emailLocale(order.locale);
+  const dir = getDirection(locale);
   const number = order.number ?? "";
   const first = order.customerName?.trim().split(/\s+/)[0];
   const greeting = first ? t.greeting.replace("{name}", first) : t.greetingNoName;

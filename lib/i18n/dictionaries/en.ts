@@ -55,34 +55,6 @@ const en = {
       eyebrow: "Made to order, by hand",
       title: "Quiet elegance,\ntailored for you.",
       shopCollection: "Discover the collection",
-      designYourOwn: "Design your own",
-      film: "The making of an abaya",
-      filmMeta: "Film",
-    },
-    paths: {
-      collection: {
-        numeral: "I.",
-        title: "The Collection",
-        body: "Our signature designs. Each one waits as a pattern, and is cut for you once you order.",
-        cta: "Explore",
-      },
-      design: {
-        numeral: "II.",
-        title: "Design Your Own",
-        body: "The cut, the cloth, the sleeve, the finishing — chosen by you.",
-        cta: "Begin",
-      },
-    },
-    detail: {
-      eyebrow: "The detail",
-      title: "The detail\nis the design.",
-      body: "A seam you will never see, a closure that disappears, crystals set one by one where the light finds them. We keep the outside quiet and put the care where you will feel it.",
-      specs: [
-        { label: "Seams", value: "Finished by hand" },
-        { label: "Closure", value: "Concealed" },
-        { label: "Embellishment", value: "Set one by one" },
-      ],
-      imageAlt: "Black and gold beads sewn by hand onto dark fabric",
     },
     collectionRow: {
       eyebrow: "The Rida collection",
@@ -146,20 +118,6 @@ const en = {
         { numeral: "iv.", title: "Sent", body: "Checked seam by seam, then shipped to you, wherever you are." },
       ],
     },
-    invitation: {
-      eyebrow: "Design your abaya",
-      title: "An abaya that exists",
-      titleEmphasis: "only once.",
-      body: "Choose the fabric, the cut, the sleeves and the finishing, and watch your abaya take shape as you go. Made to your own measurements.",
-      cta: "Start designing",
-      previewLabel: "An abaya drawing whose sleeves, colour and crystals change, as they do in the designer",
-      chips: [
-        { label: "Sleeve", value: "Straight · Black" },
-        { label: "Sleeve", value: "Bell · Black" },
-        { label: "Sleeve", value: "Cape · Mocha" },
-        { label: "Crystals", value: "Soft scatter · Mocha" },
-      ],
-    },
   },
   collection: {
     metaTitle: "The Collection — Dar Rida",
@@ -185,8 +143,7 @@ const en = {
       noSizesBody: "Every piece is made to your measurements. See how to measure",
     },
     allIncluded: "all included",
-    empty: "The collection is being prepared. Until then, design your own.",
-    designYourOwn: "Design your own",
+    empty: "The collection is being prepared. Please come back soon.",
     customCard: {
       eyebrow: "Or",
       title: "Design your own",
@@ -866,7 +823,7 @@ const en = {
         },
         {
           q: "Can I change my order after placing it?",
-          a: "Yes, within [24 hours] — before we cut the cloth. Write to us with your order number.",
+          a: "Until we start cutting, you can change your measurements yourself from your order page. For anything else, write to us with your order number as soon as you can.",
         },
         {
           q: "What if it doesn’t fit?",

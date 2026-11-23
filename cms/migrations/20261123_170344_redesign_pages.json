@@ -5383,7 +5383,12 @@
       "schema": "public",
       "values": [
         "en",
-        "ar"
+        "ar",
+        "fr",
+        "ru",
+        "tr",
+        "de",
+        "es"
       ]
     },
     "public.enum_appointments_status": {
@@ -5982,6 +5987,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1107e975-b701-4469-9549-88af3356a60b",
+  "id": "f26db37b-eada-4120-9765-6e36376d077c",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

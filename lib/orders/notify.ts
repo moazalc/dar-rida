@@ -6,7 +6,7 @@ import { payloadClient } from "@/lib/payload";
 import { siteUrl } from "@/lib/stripe";
 import { localePath } from "@/lib/i18n/config";
 import { reviewKey } from "@/lib/reviews/token";
-import { customerEmail, ownerEmail, reviewRequestEmail, shippedEmail } from "./emails";
+import { customerEmail, emailLocale, ownerEmail, reviewRequestEmail, shippedEmail } from "./emails";
 
 export type EmailChoice = "missing" | "owner" | "customer" | "shipped";
 
@@ -46,7 +46,7 @@ export async function sendOrderEmails(orderId: number, which: EmailChoice = "mis
 
   if (wantCustomer && order.customerEmail) {
     try {
-      const locale = order.locale === "ar" ? "ar" : "en";
+      const locale = emailLocale(order.locale);
       const [dict, settings] = await Promise.all([
         getDictionary(locale),
         payload.findGlobal({ slug: "store-settings", locale }),
@@ -71,7 +71,7 @@ export async function sendShippedEmail(order: Order): Promise<boolean> {
   if (!order.customerEmail || !order.shippedAt) return false;
   const payload = await payloadClient();
   try {
-    const email = shippedEmail(order, await getDictionary(order.locale === "ar" ? "ar" : "en"));
+    const email = shippedEmail(order, await getDictionary(emailLocale(order.locale)));
     await payload.sendEmail({ to: order.customerEmail, subject: email.subject, html: email.html, text: email.text });
     await payload.update({ collection: "orders", id: order.id, data: { shippedEmailSentAt: new Date().toISOString() } });
     return true;
@@ -87,7 +87,7 @@ export async function sendReviewRequestEmail(order: Order): Promise<boolean> {
   if (!(order.lines ?? []).some((l) => l.kind === "design")) return false;
   const payload = await payloadClient();
   try {
-    const locale = order.locale === "ar" ? "ar" : "en";
+    const locale = emailLocale(order.locale);
     const link = new URL(localePath(locale, `/review/${order.number}?k=${reviewKey(order.number)}`), siteUrl()).toString();
     const email = reviewRequestEmail(order, await getDictionary(locale), link);
     await payload.sendEmail({ to: order.customerEmail, subject: email.subject, html: email.html, text: email.text });

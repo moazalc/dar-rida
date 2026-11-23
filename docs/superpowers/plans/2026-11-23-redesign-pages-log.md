@@ -22,9 +22,10 @@ Mock-ups: the design canvas artifact (claude.ai/artifact/QHKxrFcSoGp3jJFH9Ez5ZD)
 - Account overview + sign-in restyle (68b0bf8).
 - Help pages (c2d60ec): Appointments request form (`appointments` collection, emailed to the new-order addresses), How it works, Care, Gifts; Contact reads the admin's house details and ?topic= / ?order=; shipping shows "Included"; returns/FAQ placeholders replaced.
 - Home (c097ec3): hero film with pause, promise, trust line, making story (GSAP, reduced-motion safe), reviews, appointment ticket. Paths/Invitation/Detail removed.
-- Migration `20261123_160626_redesign_pages` covers every schema change above; ran clean on an empty database after all earlier migrations.
+- Translations: fr, de, es, ru, tr complete (tests/translations.test.ts checks every key and {placeholder}). Orders keep the shopping language and emails go out in it. Not yet reviewed by native speakers; product content (design descriptions, cuts, fabrics in the admin) is still English for these languages.
+- Migration `20261123_170344_redesign_pages` (also lets orders store all seven languages) covers every schema change above; ran clean on an empty database after all earlier migrations.
 - Not verified locally: a real Stripe checkout (no Stripe keys locally); emails (no email adapter locally). Test on staging: coupon, custom fields, webhook saving gift fields, review and appointment emails. If the server's reverse proxy limits request size, allow 6 MB for review photos.
 
 ## Next
-- Phase 6: translations for fr, ru, tr, de, es (files are empty and fall back to English; only en and ar are published).
+- Before publishing fr/ru/tr/de/es: native-speaker review, and the owner fills each design's text per language in the admin. Publish by adding them to `publishedLocales` in lib/i18n/config.ts. Locally, `dev-all-languages` in .claude/launch.json runs with ALL_LOCALES=1.
 - Not restyled: 404, error and coming-soon pages; legal pages (text unchanged).

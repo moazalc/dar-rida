@@ -21,9 +21,10 @@ describe("mergeDictionary", () => {
 });
 
 describe("getDictionary", () => {
-  it("an untranslated language falls back to English", async () => {
+  it("loads each language's own strings", async () => {
     const { getDictionary } = await import("@/lib/i18n/dictionaries");
-    expect(await getDictionary("fr")).toEqual(en);
+    expect((await getDictionary("fr")).cart.title).toBe("Votre panier");
+    expect((await getDictionary("de")).cart.title).toBe("Ihr Warenkorb");
     expect((await getDictionary("ar")).nav.collection).not.toBe(en.nav.collection);
   });
 });
