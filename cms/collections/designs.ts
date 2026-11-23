@@ -40,7 +40,20 @@ export const Designs: CollectionConfig = {
     },
     { name: "name", type: "text", required: true, localized: true },
     { name: "description", type: "textarea", required: true, localized: true },
-    { name: "cut", type: "text", localized: true, admin: { description: "The short line about the cut" } },
+    {
+      type: "row",
+      fields: [
+        { name: "cut", type: "text", localized: true, admin: { description: 'The cut, e.g. "A-line". It is also the Cut filter on the collection page.' } },
+        { name: "tagline", type: "text", localized: true, admin: { description: 'Optional one line under the name, e.g. "Crystals climbing the sleeves"' } },
+      ],
+    },
+    {
+      name: "tags",
+      type: "relationship",
+      relationTo: "tags",
+      hasMany: true,
+      admin: { description: "Colour, fabric, details, occasion: the collection page's filters." },
+    },
     {
       type: "row",
       fields: [

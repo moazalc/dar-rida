@@ -47,12 +47,21 @@ export function ProductCard({ design, dict }: { design: ShopDesign; dict: Dictio
         </span>
       </div>
       <div className="flex flex-col gap-1">
-        <p dir="ltr" className="self-start text-xs tracking-[0.2em] text-muted-foreground uppercase rtl:self-end">
-          {design.code}
+        <p className="text-caption tracking-[0.16em] text-muted-foreground uppercase">
+          <bdi dir="ltr">{design.code}</bdi>
+          {design.cut && <> · {design.cut}</>}
         </p>
-        <h2 className="font-heading text-2xl leading-tight md:text-3xl">{design.name}</h2>
-        <p className="text-muted-foreground">
-          {design.price === null ? dict.market.notHere : <bdi>{formatMoney(design.price, design.currency)}</bdi>}
+        <h2 className="font-heading text-h3 font-medium md:text-[1.75rem] md:leading-tight">{design.name}</h2>
+        {design.tagline && <p className="text-small text-muted-foreground">{design.tagline}</p>}
+        <p className="pt-1">
+          {design.price === null ? (
+            <span className="text-muted-foreground">{dict.market.notHere}</span>
+          ) : (
+            <>
+              <bdi>{formatMoney(design.price, design.currency)}</bdi>
+              <span className="text-small text-muted-foreground"> · {t.allIncluded}</span>
+            </>
+          )}
         </p>
       </div>
     </Link>

@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { Design, Media } from "@/cms/payload-types";
+import type { Design, Media, Tag } from "@/cms/payload-types";
+import type { FilterTag } from "@/lib/collection-filter";
 import type { Locale } from "@/lib/i18n/config";
 import { designPrice } from "@/lib/cart/pricing";
 import { getMarket } from "@/lib/country";
@@ -15,6 +16,9 @@ export type ShopDesign = {
   name: string;
   description: string;
   cut: string | null;
+  tagline: string | null;
+  /** Colour, fabric, details, occasion: the collection's filters. */
+  tags: FilterTag[];
   /** In the visitor's market, in minor units; null when it has no price there yet. */
   price: number | null;
   currency: Currency;
@@ -35,7 +39,11 @@ function toShop(d: Design, market: Market): ShopDesign {
     slug: d.slug,
     name: d.name,
     description: d.description,
-    cut: d.cut ?? null,
+    cut: d.cut?.trim() || null,
+    tagline: d.tagline?.trim() || null,
+    tags: (d.tags ?? [])
+      .filter((t): t is Tag => typeof t === "object" && t !== null && Boolean(t.name))
+      .map((t) => ({ id: t.id, kind: t.kind, name: t.name, swatch: t.swatch ?? null })),
     price: designPrice(d, market),
     currency: market.currency,
     leadTime: d.leadTime ?? null,
@@ -58,7 +66,8 @@ const active = { active: { equals: true } } as const;
 export async function listDesigns(locale: Locale): Promise<ShopDesign[]> {
   const payload = await payloadClient();
   const { docs } = await payload.find({ collection: "designs", where: active, sort: "sortOrder", locale, depth: 1, limit: 100 });
-  return docs.map(shop(await getMarket()));
+  // A design with no price in her market is hidden; its own page says so if she has the link.
+  return docs.map(shop(await getMarket())).filter((d) => d.price !== null);
 }
 
 export async function getDesign(slug: string, locale: Locale): Promise<ShopDesign | null> {
@@ -90,10 +99,14 @@ export async function getLook(design: ShopDesign, locale: Locale): Promise<ShopD
       limit: 4,
     });
     const order = new Map(design.lookIds.map((id, i) => [id, i]));
-    if (docs.length) return docs.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)).map(shop(await getMarket()));
+    if (docs.length)
+      return docs
+        .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+        .map(shop(await getMarket()))
+        .filter((d) => d.price !== null);
   }
   const { docs } = await payload.find({ collection: "designs", where: { and: [active, others] }, sort: "sortOrder", locale, depth: 1, limit: 4 });
-  return docs.map(shop(await getMarket()));
+  return docs.map(shop(await getMarket())).filter((d) => d.price !== null);
 }
 
 /** Active designs whose code, name, description or cut match, in either language. */
@@ -116,5 +129,5 @@ export async function searchDesigns(query: string, locale: Locale): Promise<Shop
   const ids = [...new Set(matches.flatMap((m) => m.docs.map((d) => d.id)))];
   if (!ids.length) return [];
   const { docs } = await payload.find({ collection: "designs", where: { id: { in: ids } }, sort: "sortOrder", locale, depth: 1, limit: 100 });
-  return docs.map(shop(await getMarket()));
+  return docs.map(shop(await getMarket())).filter((d) => d.price !== null);
 }

@@ -11,6 +11,7 @@ import { Customers } from "./cms/collections/customers";
 import { Designs } from "./cms/collections/designs";
 import { Media } from "./cms/collections/media";
 import { Orders } from "./cms/collections/orders";
+import { Tags } from "./cms/collections/tags";
 import { Users } from "./cms/collections/users";
 import { Shipping } from "./cms/globals/shipping";
 import { StoreSettings } from "./cms/globals/store-settings";
@@ -66,7 +67,7 @@ export default buildConfig({
   },
   // The admin in English or Arabic, as each owner picks under Account.
   i18n: { supportedLanguages: { en, ar }, fallbackLanguage: "en" },
-  collections: [Orders, Customers, Designs, Media, Users, Carts],
+  collections: [Orders, Customers, Designs, Tags, Media, Users, Carts],
   globals: [StoreSettings, Shipping],
   localization: {
     // The shop's languages (lib/i18n/config.ts), so content and site never drift apart.

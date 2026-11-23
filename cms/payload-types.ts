@@ -70,6 +70,7 @@ export interface Config {
     orders: Order;
     customers: Customer;
     designs: Design;
+    tags: Tag;
     media: Media;
     users: User;
     carts: Cart;
@@ -83,6 +84,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     designs: DesignsSelect<false> | DesignsSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     carts: CartsSelect<false> | CartsSelect<true>;
@@ -273,9 +275,17 @@ export interface Design {
   name: string;
   description: string;
   /**
-   * The short line about the cut
+   * The cut, e.g. "A-line". It is also the Cut filter on the collection page.
    */
   cut?: string | null;
+  /**
+   * Optional one line under the name, e.g. "Crystals climbing the sleeves"
+   */
+  tagline?: string | null;
+  /**
+   * Colour, fabric, details, occasion: the collection page's filters.
+   */
+  tags?: (number | Tag)[] | null;
   /**
    * For everywhere except the UAE. Stripe shows customers their own currency at checkout.
    */
@@ -320,6 +330,24 @@ export interface Design {
    * Untick to hide it from the shop
    */
   active?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Filters on the collection page. Tick them on each design.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  kind: 'colour' | 'fabric' | 'detail' | 'occasion';
+  name: string;
+  /**
+   * Colours only: the swatch, as a hex code like #1d1a19
+   */
+  swatch?: string | null;
   sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -738,6 +766,10 @@ export interface PayloadLockedDocument {
         value: number | Design;
       } | null)
     | ({
+        relationTo: 'tags';
+        value: number | Tag;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -937,6 +969,8 @@ export interface DesignsSelect<T extends boolean = true> {
   name?: T;
   description?: T;
   cut?: T;
+  tagline?: T;
+  tags?: T;
   price?: T;
   priceAed?: T;
   leadTime?: T;
@@ -948,6 +982,18 @@ export interface DesignsSelect<T extends boolean = true> {
   images?: T;
   drawing?: T;
   active?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags_select".
+ */
+export interface TagsSelect<T extends boolean = true> {
+  kind?: T;
+  name?: T;
+  swatch?: T;
   sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -3,6 +3,7 @@ export const ADMIN_ORDER = [
   "orders", // Shop
   "customers",
   "designs",
+  "tags",
   "media",
   "store-settings", // Settings
   "shipping",
