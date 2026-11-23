@@ -13,7 +13,8 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDirection, isRoutableLocale, locales } from "@/lib/i18n/config";
 import { cartCount as readCartCount } from "@/lib/cart";
 import { getUnitPreference } from "@/lib/unit-preference";
-import { getCountry } from "@/lib/country";
+import { getCountryChoice } from "@/lib/country";
+import { getHouse } from "@/lib/house";
 import { getSessionUser } from "@/lib/customers";
 import { siteUrl } from "@/lib/stripe";
 
@@ -41,11 +42,12 @@ export default async function RootLayout({
   const locale = await getLocale();
   const dir = getDirection(locale);
   const dict = await getDictionary(locale);
-  const [cartCount, unit, country, user] = await Promise.all([
+  const [cartCount, unit, { country, chosen }, user, house] = await Promise.all([
     readCartCount(),
     getUnitPreference(),
-    getCountry(),
+    getCountryChoice(),
     getSessionUser().catch((error) => (console.error("Reading the session failed", error), null)),
+    getHouse(locale),
   ]);
 
   // Visitor counts for the admin dashboard, only once Umami is set up (UMAMI_URL, UMAMI_WEBSITE_ID).
@@ -60,11 +62,11 @@ export default async function RootLayout({
         <DirectionProvider direction={dir}>
           <I18nProvider value={{ locale, dir, dict, locales: locales.filter(isRoutableLocale) }}>
             <UnitProvider key={unit.locked ? "cm-only" : "any-unit"} initial={unit.unit} locked={unit.locked}>
-              <SiteHeader cartCount={cartCount} signedIn={Boolean(user)} />
+              <SiteHeader cartCount={cartCount} signedIn={Boolean(user)} country={country} countryChosen={chosen} whatsappUrl={house.whatsappUrl} />
               <main id="main" className="flex-1">
                 {children}
               </main>
-              <SiteFooter dict={dict} country={country} />
+              <SiteFooter dict={dict} country={country} whatsappUrl={house.whatsappUrl} />
             </UnitProvider>
           </I18nProvider>
         </DirectionProvider>

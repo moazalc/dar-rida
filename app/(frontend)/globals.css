@@ -23,6 +23,9 @@
   --color-ring: var(--ring);
   --color-champagne: var(--champagne);
   --color-linen: var(--linen);
+  --color-ivory: var(--ivory);
+  --color-charcoal: var(--charcoal);
+  --color-taupe: var(--taupe);
   --color-espresso: var(--espresso);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
@@ -247,4 +250,39 @@
   0%, 47% { fill: #1d1a19; }
   50%, 97% { fill: #6a5040; }
   100% { fill: #1d1a19; }
+}
+
+/* ---- The tailor's ticket ----
+   A card with a fine inner rule, like the paper tag pinned to a garment in
+   the workroom. Used for measurement summaries, the first-visit note and the
+   appointments block instead of a plain boxed card. */
+@layer components {
+  .ticket {
+    background: var(--card);
+    border: 1px solid var(--champagne);
+    box-shadow:
+      inset 0 0 0 4px var(--card),
+      inset 0 0 0 5px rgb(199 180 154 / 0.7);
+  }
+  .ticket-raised {
+    box-shadow:
+      inset 0 0 0 4px var(--card),
+      inset 0 0 0 5px rgb(199 180 154 / 0.7),
+      0 16px 32px rgb(26 23 21 / 0.25);
+  }
+  /* A row of dotted leaders between a label and its value, as on a spec sheet. */
+  .leader {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 1px dotted currentColor;
+    opacity: 0.5;
+    transform: translateY(-0.3em);
+  }
+}
+
+/* Our own close buttons sit beside search fields; the browser's blue clear cross would be a second one. */
+@layer base {
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
 }

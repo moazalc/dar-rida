@@ -1095,6 +1095,38 @@ export interface StoreSetting {
    * Shown when a design has none of its own, e.g. "Ready in 3–4 weeks"
    */
   defaultLeadTime?: string | null;
+  /**
+   * Each one shows on the site only once it is filled in. Nothing here is made up for you.
+   */
+  house?: {
+    /**
+     * International format, e.g. +971 50 123 4567. Turns on every Help on WhatsApp button.
+     */
+    whatsapp?: string | null;
+    email?: string | null;
+    /**
+     * e.g. "within a day"
+     */
+    replyTime?: string | null;
+    /**
+     * e.g. "Sunday to Thursday, 10:00–19:00 (UAE time)"
+     */
+    hours?: string | null;
+  };
+  /**
+   * Shown on the Appointments page. Empty fields are left out.
+   */
+  appointments?: {
+    videoMinutes?: number | null;
+    /**
+     * 0 for free. Empty: not shown.
+     */
+    homeFee?: number | null;
+    /**
+     * e.g. "Dubai, Sharjah and Abu Dhabi"
+     */
+    homeCities?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1106,15 +1138,12 @@ export interface Shipping {
   id: number;
   uae: {
     /**
-     * Per order within the UAE. 0 for free shipping.
+     * Per order within the UAE. No longer charged.
      */
     fee: number;
-    /**
-     * Optional: shipping is free when the bag is worth at least this much.
-     */
     freeOver?: number | null;
     /**
-     * For the team only: after shipping, the dashboard expects delivery around then.
+     * Shown to customers on the Shipping page, the bag and the order page, and the dashboard expects delivery around then. Empty shows a dash.
      */
     deliveryDays?: number | null;
   };
@@ -1366,15 +1395,12 @@ export interface Shipping {
           | 'ZW'
         )[];
         /**
-         * Per order to these countries. 0 for free shipping.
+         * Per order to these countries. No longer charged.
          */
         fee: number;
-        /**
-         * Optional: shipping is free when the bag is worth at least this much.
-         */
         freeOver?: number | null;
         /**
-         * For the team only: after shipping, the dashboard expects delivery around then.
+         * Shown to customers on the Shipping page, the bag and the order page, and the dashboard expects delivery around then. Empty shows a dash.
          */
         deliveryDays?: number | null;
         id?: string | null;
@@ -1385,15 +1411,12 @@ export interface Shipping {
    */
   restOfWorld: {
     /**
-     * Per order. 0 for free shipping.
+     * Per order. No longer charged.
      */
     fee: number;
-    /**
-     * Optional: shipping is free when the bag is worth at least this much.
-     */
     freeOver?: number | null;
     /**
-     * For the team only: after shipping, the dashboard expects delivery around then.
+     * Shown to customers on the Shipping page, the bag and the order page, and the dashboard expects delivery around then. Empty shows a dash.
      */
     deliveryDays?: number | null;
   };
@@ -1415,6 +1438,21 @@ export interface StoreSettingsSelect<T extends boolean = true> {
       };
   defaultMakingDays?: T;
   defaultLeadTime?: T;
+  house?:
+    | T
+    | {
+        whatsapp?: T;
+        email?: T;
+        replyTime?: T;
+        hours?: T;
+      };
+  appointments?:
+    | T
+    | {
+        videoMinutes?: T;
+        homeFee?: T;
+        homeCities?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

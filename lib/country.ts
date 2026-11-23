@@ -49,3 +49,10 @@ export const getCountry = cache(async (): Promise<Country | null> => {
 export async function getMarket(): Promise<Market> {
   return marketFor(await getCountry());
 }
+
+/** The shipping country and whether the visitor chose it (true) or we guessed it (false): a guess gets the first-visit note. */
+export async function getCountryChoice(): Promise<{ country: Country | null; chosen: boolean }> {
+  const chosen = (await cookies()).get(COUNTRY_COOKIE)?.value;
+  if (isCountry(chosen)) return { country: chosen, chosen: true };
+  return { country: await detectCountry(), chosen: false };
+}

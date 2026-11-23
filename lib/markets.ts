@@ -29,6 +29,17 @@ export function marketFor(country: Country | null): Market {
   return country === "AE" ? markets.uae : markets.global;
 }
 
+/**
+ * What the visitor sees: the UAE, Libya, or everyone else (blueprint §4).
+ * Libya pays in the global market's currency until its gateway exists, but
+ * gets its own trust bar, help options and units.
+ */
+export type MarketView = "uae" | "libya" | "global";
+
+export function marketView(country: Country | null): MarketView {
+  return country === "AE" ? "uae" : country === "LY" ? "libya" : "global";
+}
+
 /** Admin prices are entered in whole currency units; everything after works in minor units (cents, fils). */
 export function toMinor(amount: number | null | undefined): number | null {
   return typeof amount === "number" && Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) : null;
