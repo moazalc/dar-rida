@@ -2,19 +2,19 @@
 
 import { useId, useState } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { contact } from "@/lib/site";
 
 const field = "h-12 w-full border border-border/70 bg-background px-3 text-base";
 
 /**
  * Contact form with no server: sending opens her email app with the message
- * filled in. Stays closed until the house has an email address in lib/site.ts.
+ * filled in. Stays closed until the house has an email address. `topic` and
+ * `message` come from links like "Ask about fit" or an order's help link.
  */
-export function ContactForm() {
+export function ContactForm({ email, topic: initialTopic, message }: { email: string | null; topic?: string; message?: string }) {
   const t = useI18n().dict.info.contact.form;
   const id = useId();
-  const [topic, setTopic] = useState<keyof typeof t.topics>("order");
-  const open = !!contact.email;
+  const [topic, setTopic] = useState<keyof typeof t.topics>(initialTopic && initialTopic in t.topics ? (initialTopic as keyof typeof t.topics) : "order");
+  const open = !!email;
 
   return (
     <form
@@ -25,7 +25,7 @@ export function ContactForm() {
         const name = String(data.get("name") ?? "");
         const subject = `${t.topics[topic]} — ${name}`;
         const body = `${data.get("message") ?? ""}\n\n${name}\n${data.get("email") ?? ""}`;
-        window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       }}
     >
       <h2 className="font-heading text-3xl">{t.title}</h2>
@@ -68,6 +68,7 @@ export function ContactForm() {
           <textarea
             id={`${id}-message`}
             name="message"
+            defaultValue={message}
             required
             rows={6}
             maxLength={2000}

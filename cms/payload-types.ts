@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     orders: Order;
+    appointments: Appointment;
     reviews: Review;
     customers: Customer;
     designs: Design;
@@ -84,6 +85,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    appointments: AppointmentsSelect<false> | AppointmentsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     designs: DesignsSelect<false> | DesignsSelect<true>;
@@ -675,6 +677,31 @@ export interface Customer {
   createdAt: string;
 }
 /**
+ * Requests from the Appointments page. Reply on WhatsApp or by email, then set the status.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appointments".
+ */
+export interface Appointment {
+  id: number;
+  status: 'new' | 'confirmed' | 'done' | 'cancelled';
+  type: 'whatsapp' | 'video' | 'fitting';
+  name: string;
+  email: string;
+  phone?: string | null;
+  times: string;
+  city?: string | null;
+  note?: string | null;
+  country?: string | null;
+  locale?: string | null;
+  /**
+   * Only you see this.
+   */
+  houseNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Approve a review to show it on the design's page and on Home. Only buyers can leave one.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -850,6 +877,10 @@ export interface PayloadLockedDocument {
         value: number | Order;
       } | null)
     | ({
+        relationTo: 'appointments';
+        value: number | Appointment;
+      } | null)
+    | ({
         relationTo: 'reviews';
         value: number | Review;
       } | null)
@@ -1018,6 +1049,25 @@ export interface OrdersSelect<T extends boolean = true> {
   shippedEmailSentAt?: T;
   reviewEmailSentAt?: T;
   cartToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "appointments_select".
+ */
+export interface AppointmentsSelect<T extends boolean = true> {
+  status?: T;
+  type?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  times?: T;
+  city?: T;
+  note?: T;
+  country?: T;
+  locale?: T;
+  houseNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }

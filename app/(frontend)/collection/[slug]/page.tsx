@@ -169,7 +169,7 @@ export default async function DesignPage({ params }: Props) {
             <p className="text-small text-muted-foreground">{t.fitHelp}</p>
             <div className="flex flex-wrap gap-2.5">
               {view === "uae" ? (
-                <Link href="/appointments" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-small hover:bg-muted">
+                <Link href="/appointments?type=fitting" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-small hover:bg-muted">
                   <NeedleIcon className="size-[18px] text-gold" />
                   {t.bookFitting}
                 </Link>

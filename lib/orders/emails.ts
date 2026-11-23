@@ -1,3 +1,4 @@
+import type { AppointmentInput } from "@/lib/appointments";
 import type { Order } from "@/cms/payload-types";
 import { describeConfig } from "@/lib/configurator/describe";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -314,4 +315,31 @@ export function reviewRequestEmail(order: Order, dict: Dictionary, link: string)
   );
   const text = [greeting, t.intro, "", `${t.order} ${number}`, "", `${t.cta}: ${link}`, "", t.note, "", t.signoff].join("\n");
   return { subject: t.subject.replace("{number}", number), html, text };
+}
+
+const APPOINTMENT_LABEL = { whatsapp: "WhatsApp measurement check", video: "Video fitting", fitting: "Home or hotel fitting" } as const;
+
+/** To the house: someone asked for an appointment. Reply-to is her email. */
+export function appointmentEmail(a: AppointmentInput, country: string | null, adminUrl: string): Email {
+  const rows: [string, string][] = [
+    ["Type", APPOINTMENT_LABEL[a.type]],
+    ["Name", a.name],
+    ["Email", a.email],
+    ...(a.phone ? ([["Phone", a.phone]] as [string, string][]) : []),
+    ["Times that suit her", a.times],
+    ...(a.city ? ([["Where", a.city]] as [string, string][]) : []),
+    ...(country ? ([["Country", country]] as [string, string][]) : []),
+    ...(a.note ? ([["Note", a.note]] as [string, string][]) : []),
+  ];
+  const html = shell(
+    `<p style="font-family:${SERIF};font-size:26px;margin:0 0 16px">Appointment request: ${esc(APPOINTMENT_LABEL[a.type])}</p>
+<table role="presentation" style="font-size:14px;border-top:1px solid ${RULE};padding-top:8px">
+${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:${MUTED};vertical-align:top">${esc(k)}</td><td style="padding:4px 0;white-space:pre-line">${esc(v)}</td></tr>`).join("\n")}
+</table>
+<p style="margin:24px 0 0"><a href="${esc(adminUrl)}" style="color:${INK}">Open it in the admin</a> to set the status once you have replied.</p>`,
+    "ltr",
+    "en",
+  );
+  const text = [`Appointment request: ${APPOINTMENT_LABEL[a.type]}`, "", ...rows.map(([k, v]) => `${k}: ${v}`), "", `Admin: ${adminUrl}`].join("\n");
+  return { subject: `Appointment request — ${APPOINTMENT_LABEL[a.type]} — ${a.name}`, html, text };
 }

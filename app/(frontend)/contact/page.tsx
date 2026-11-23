@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { PageIntro, pageFrame } from "@/components/page-intro";
+import { getHouse } from "@/lib/house";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/locale";
 import { contact } from "@/lib/site";
@@ -10,17 +11,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.metaTitle, description: t.intro };
 }
 
-export default async function ContactPage() {
-  const t = (await getDictionary(await getLocale())).info.contact;
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-  // Only channels the house has filled in (lib/site.ts) are shown.
+export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const locale = await getLocale();
+  const [dict, house] = await Promise.all([getDictionary(locale), getHouse(locale)]);
+  const t = dict.info.contact;
+  const email = house.email ?? (contact.email || null);
+  // "Ask about fit" sends ?topic=fit; an order's help link sends ?order=DR-1043.
+  const rawTopic = first(params.topic);
+  const topic = rawTopic === "fit" ? "sizing" : rawTopic;
+  const order = first(params.order);
+  const message = order && /^DR-\d{1,10}$/.test(order) ? `${t.form.orderLine.replace("{number}", order)}\n\n` : undefined;
+
+  // Only channels the house has filled in (admin, Store settings) are shown.
   const channels = [
-    contact.whatsapp && {
+    house.whatsapp && house.whatsappUrl && {
       label: t.channels.whatsapp,
-      value: `+${contact.whatsapp}`,
-      href: `https://wa.me/${contact.whatsapp}`,
+      value: house.whatsapp,
+      href: house.whatsappUrl,
     },
-    contact.email && { label: t.channels.email, value: contact.email, href: `mailto:${contact.email}` },
+    email && { label: t.channels.email, value: email, href: `mailto:${email}` },
     contact.instagram && {
       label: t.channels.instagram,
       value: `@${contact.instagram}`,
@@ -46,16 +58,24 @@ export default async function ContactPage() {
                   </dd>
                 </div>
               ))}
-              <div>
-                <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">{t.channels.hours}</dt>
-                <dd className="mt-2 text-lg">{t.hours}</dd>
-              </div>
+              {house.hours && (
+                <div>
+                  <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">{t.channels.hours}</dt>
+                  <dd className="mt-2 text-lg">{house.hours}</dd>
+                </div>
+              )}
+              {house.replyTime && (
+                <div>
+                  <dt className="text-xs tracking-[0.2em] text-muted-foreground uppercase">{t.channels.reply}</dt>
+                  <dd className="mt-2 text-lg">{house.replyTime}</dd>
+                </div>
+              )}
             </dl>
           ) : (
             <p className="max-w-sm text-lg leading-relaxed text-muted-foreground">{t.soon}</p>
           )}
         </div>
-        <ContactForm />
+        <ContactForm email={email} topic={topic} message={message} />
       </div>
     </div>
   );
