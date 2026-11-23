@@ -158,8 +158,13 @@ export function ownerEmail(order: Order, adminUrl: string): Email {
   const count = (order.lines ?? []).reduce((n, l) => n + l.quantity, 0);
   const money = moneyFor(order);
   const total = money(order.total);
-  const shipping = `Shipping${order.shippingZone ? ` (${order.shippingZone})` : ""}: ${order.shipping ? money(order.shipping) : "free"}`;
+  const shipping = `Shipping${order.shippingZone ? ` (${order.shippingZone})` : ""}: ${order.shipping ? money(order.shipping) : "included in the price"}`;
   const market = order.market === "uae" ? "UAE prices (AED)" : "global prices (USD)";
+  const extras = [
+    order.discountCode ? `Code ${order.discountCode}: −${money(order.discount ?? 0)}` : "",
+    order.gift ? `GIFT: leave prices out of the box${order.giftNote ? `. Card: "${order.giftNote}"` : ""}` : "",
+    order.whatsappUpdates ? "Agreed to WhatsApp updates" : "",
+  ].filter(Boolean);
   const subject = `New order ${order.number} — ${count} ${count === 1 ? "piece" : "pieces"} — ${total}`;
 
   const linesHtml = (order.lines ?? [])
@@ -181,6 +186,7 @@ ${line.notes ? `<p style="margin:8px 0 0"><span style="color:${MUTED}">Notes:</s
     `<p style="font-family:${SERIF};font-size:28px;margin:0 0 4px">New order ${esc(order.number ?? "")}</p>
 <p style="margin:0 0 18px;color:${MUTED}">${count} ${count === 1 ? "piece" : "pieces"} · ${esc(total)}${paidElsewhere(order) ? ` · paid in ${esc(order.presentmentCurrency!.toUpperCase())}` : ""} · ordered in ${order.locale === "ar" ? "Arabic" : "English"}</p>
 <p style="margin:0 0 18px;color:${MUTED}">${esc(market)} · ${esc(shipping)}</p>
+${extras.map((e) => `<p style="margin:0 0 10px"><strong>${esc(e)}</strong></p>`).join("")}
 ${linesHtml}
 <p style="margin:20px 0 4px;font-size:12px;letter-spacing:0.16em;color:${MUTED};text-transform:uppercase">Customer</p>
 <p style="margin:0">${contact.map(esc).join("<br>")}</p>
@@ -195,6 +201,7 @@ ${linesHtml}
     `New order ${order.number}`,
     `${count} ${count === 1 ? "piece" : "pieces"} · ${total}`,
     `${market} · ${shipping}`,
+    ...extras,
     ...(order.lines ?? []).flatMap((line) => [
       "",
       `${line.name} × ${line.quantity} (${money(line.unitPrice)} each)`,
@@ -265,4 +272,24 @@ ${address(order).length ? `<p style="margin:24px 0 4px;font-size:12px;letter-spa
     .join("\n");
 
   return { subject: t.subject.replace("{number}", number), html, text };
+}
+
+/** To the house: a customer changed a piece's measurements after paying (before cutting started). */
+export function measurementsChangedEmail(order: Order, lineName: string, before: StoredMeasurements, after: StoredMeasurements, adminUrl: string): Email {
+  const was = ownerMeasurements(before);
+  const now = ownerMeasurements(after);
+  const rows = now.map((r, i) => ({ label: r.label, before: was[i]?.value ?? "—", after: r.value, changed: was[i]?.value !== r.value }));
+  const subject = `Measurements changed on ${order.number} — ${lineName}`;
+  const html = shell(
+    `<p style="font-family:${SERIF};font-size:26px;margin:0 0 4px">Measurements changed</p>
+<p style="margin:0 0 18px;color:${MUTED}">${esc(order.number ?? "")} · ${esc(lineName)} · changed by the customer before cutting started</p>
+<table role="presentation" style="font-size:14px">${rows
+      .map((r) => `<tr><td style="padding:3px 14px 3px 0;color:${MUTED}">${r.label}</td><td style="padding-right:14px;${r.changed ? "text-decoration:line-through;" : ""}color:${MUTED}">${esc(r.before)}</td><td>${r.changed ? `<strong>${esc(r.after)}</strong>` : esc(r.after)}</td></tr>`)
+      .join("")}</table>
+<p style="margin:24px 0 0"><a href="${esc(adminUrl)}" style="color:${INK}">Open the order in the admin</a></p>`,
+    "ltr",
+    "en",
+  );
+  const text = [subject, "", ...rows.map((r) => `${r.label}: ${r.before} → ${r.after}${r.changed ? "  (changed)" : ""}`), "", adminUrl].join("\n");
+  return { subject, html, text };
 }
