@@ -286,3 +286,15 @@
     appearance: none;
   }
 }
+
+/* The signature drawing redraws to her proportions when her numbers change. */
+@layer components {
+  .signature-outline {
+    transition: d 600ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signature-outline {
+      transition: none;
+    }
+  }
+}

@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import Link from "@/components/locale-link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { DesignForm } from "@/components/collection/design-form";
-import { ProductCard } from "@/components/collection/product-card";
-import { ProductDetails } from "@/components/collection/product-details";
 import { DesignTile } from "@/components/collection/design-tile";
+import { ProductCard } from "@/components/collection/product-card";
 import { ProductGallery } from "@/components/collection/product-gallery";
+import { Price } from "@/components/commerce/price";
+import { NeedleIcon, WhatsAppIcon } from "@/components/icons";
+import Link from "@/components/locale-link";
+import { getCountry } from "@/lib/country";
 import { savedProfiles } from "@/lib/customers";
 import { getDesign, getLook } from "@/lib/designs";
+import { getHouse } from "@/lib/house";
+import { whatsappLink } from "@/lib/house-format";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/locale";
-import { formatMoney } from "@/lib/markets";
+import { countryName, formatMoney, marketView } from "@/lib/markets";
+import { addDays, deliveryDays, makingDays } from "@/lib/orders/fulfilment";
 import { payloadClient } from "@/lib/payload";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,17 +32,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const sectionClass = "group border-t border-border/70";
+const summaryClass = "flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-heading text-h3 [&::-webkit-details-marker]:hidden";
+
 export default async function DesignPage({ params }: Props) {
   const { slug } = await params;
   const locale = await getLocale();
-  const [dict, design] = await Promise.all([getDictionary(locale), getDesign(slug, locale)]);
+  const [dict, design, country] = await Promise.all([getDictionary(locale), getDesign(slug, locale), getCountry()]);
   if (!design) notFound();
   const t = dict.product;
-  const [settings, look] = await Promise.all([
-    design.leadTime ? null : (await payloadClient()).findGlobal({ slug: "store-settings", locale }),
+  const payload = await payloadClient();
+  const [settings, shipping, look, house, profiles] = await Promise.all([
+    payload.findGlobal({ slug: "store-settings", locale }),
+    payload.findGlobal({ slug: "shipping" }),
     getLook(design, locale),
+    getHouse(locale),
+    savedProfiles(),
   ]);
-  const leadTime = design.leadTime ?? settings?.defaultLeadTime;
+  const view = marketView(country);
+  const leadTime = design.leadTime ?? settings.defaultLeadTime;
+  const courierDays = country ? deliveryDays(country, shipping) : null;
+  // An honest estimate only when both making and delivery times are known.
+  const arrives =
+    courierDays !== null
+      ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(
+          addDays(new Date(), makingDays([design.makingDays], settings.defaultMakingDays ?? 0) + courierDays),
+        )
+      : null;
+  const priceLabel = design.price === null ? null : formatMoney(design.price, design.currency);
+  const included = view === "global" ? dict.price.includedGlobal : dict.price.included;
+  const askWhatsapp = whatsappLink(house.whatsapp, `${design.code} ${design.name}`);
 
   // Product structured data, so search results can show the price and photo.
   const jsonLd = {
@@ -58,23 +81,30 @@ export default async function DesignPage({ params }: Props) {
           },
   };
 
+  const fabricCare = [design.composition, design.care].filter(Boolean).join("\n\n");
+
   return (
-    <div className="mx-auto max-w-[90rem] pb-24 md:px-10 md:pt-8 md:pb-36 xl:px-18">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+    <div className="mx-auto max-w-[90rem] pb-24 md:px-12 md:pb-32">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <Link
-        href="/collection"
-        className="hidden items-center gap-2 py-4 text-sm tracking-[0.16em] text-muted-foreground uppercase hover:text-foreground md:inline-flex"
-      >
-        <ArrowLeft className="size-4 rtl:rotate-180" strokeWidth={1.5} />
-        {t.backToCollection}
-      </Link>
+      <nav aria-label="Breadcrumb" className="px-4 py-5 text-small text-muted-foreground md:px-0">
+        <Link href="/collection" className="hover:text-foreground">
+          {dict.collection.eyebrow}
+        </Link>
+        {design.cut && (
+          <>
+            <span aria-hidden="true"> / </span>
+            <Link href={`/collection?cut=${encodeURIComponent(design.cut)}`} className="hover:text-foreground">
+              {design.cut}
+            </Link>
+          </>
+        )}
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{design.name}</span>
+      </nav>
 
-      <div className="grid gap-10 md:mt-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] md:gap-14 lg:gap-20">
-        <div className="md:sticky md:top-28 md:self-start">
+      <div className="grid gap-10 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-12 lg:gap-16">
+        <div>
           <ProductGallery
             images={design.images}
             title={design.name}
@@ -82,47 +112,120 @@ export default async function DesignPage({ params }: Props) {
           />
         </div>
 
-        <div className="flex flex-col gap-10 px-4 md:px-0">
-          <div>
-            <p className="text-sm tracking-[0.3em] text-muted-foreground uppercase">{t.madeToOrder}</p>
-            <p dir="ltr" className="mt-5 font-heading text-xl text-foreground/60 italic rtl:text-end">
-              {design.code}
+        {/* The buy column stays on screen while the photos scroll. */}
+        <div className="flex flex-col gap-7 px-4 md:sticky md:top-24 md:self-start md:px-0">
+          <div className="flex flex-col gap-2">
+            <p className="text-caption tracking-[0.2em] text-muted-foreground uppercase">
+              <bdi dir="ltr">{design.code}</bdi>
+              {design.cut && <> · {design.cut}</>} · {t.madeToOrder}
             </p>
-            <h1 className="mt-1 font-heading text-5xl leading-[1.02] font-light md:text-6xl xl:text-7xl">{design.name}</h1>
-            <p className="mt-5 font-heading text-3xl">
-              {design.price === null ? dict.market.notHere : <bdi>{formatMoney(design.price, design.currency)}</bdi>}
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground">{leadTime || t.leadTimeFallback}</p>
+            <h1 className="font-heading text-display font-light">{design.name}</h1>
           </div>
 
-          <section>
-            <h2 className="text-xs tracking-[0.2em] text-muted-foreground uppercase">{t.details}</h2>
-            <p className="mt-4 text-lg leading-relaxed text-foreground/85">{design.description}</p>
-            {design.cut && (
-              <p className="mt-5 border-t border-champagne pt-3 text-xs tracking-[0.18em] text-foreground/70 uppercase">
-                {design.cut}
+          {design.price === null ? (
+            <div className="ticket flex flex-col gap-3 p-5">
+              <p className="font-heading text-h3">{t.notHereTitle}</p>
+              <p className="text-small text-muted-foreground">
+                {t.notHereBody.replace("{country}", country ? countryName(country, locale) : "—")}
               </p>
+            </div>
+          ) : (
+            <Price minor={design.price} currency={design.currency} market={view} labels={dict.price} />
+          )}
+
+          <p className="text-body leading-relaxed text-foreground/85">{design.description}</p>
+
+          <p className="flex items-start gap-3 border-y border-border/70 py-4 text-small">
+            <NeedleIcon className="mt-0.5 shrink-0 text-gold" />
+            <span>
+              {leadTime ? t.madeFor.replace("{leadTime}", leadTime) : t.leadTimeFallback}
+              {arrives && <> {t.arrives.replace("{date}", arrives)}</>}
+            </span>
+          </p>
+
+          <DesignForm slug={design.slug} available={design.price !== null} profiles={profiles} priceLabel={priceLabel} />
+
+          {/* Help with fit: a fitting in the UAE, a question everywhere else. */}
+          <div className="flex flex-col gap-3">
+            <p className="text-small text-muted-foreground">{t.fitHelp}</p>
+            <div className="flex flex-wrap gap-2.5">
+              {view === "uae" ? (
+                <Link href="/appointments" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-small hover:bg-muted">
+                  <NeedleIcon className="size-[18px] text-gold" />
+                  {t.bookFitting}
+                </Link>
+              ) : (
+                <Link href="/contact?topic=fit" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-small hover:bg-muted">
+                  {t.askFit}
+                </Link>
+              )}
+              {askWhatsapp && (
+                <a
+                  href={askWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-small hover:bg-muted"
+                >
+                  <WhatsAppIcon className="size-[18px]" />
+                  {t.askWhatsapp}
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className="border-b border-border/70">
+            {fabricCare && (
+              <details className={sectionClass} open>
+                <summary className={summaryClass}>
+                  {t.sections.fabricCare}
+                  <span aria-hidden="true" className="text-gold group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p className="pb-5 whitespace-pre-line text-small text-foreground/85">{fabricCare}</p>
+              </details>
             )}
-          </section>
-
-          <DesignForm slug={design.slug} available={design.price !== null} profiles={await savedProfiles()} />
-
-          <ProductDetails
-            items={[
-              { title: t.composition, body: design.composition },
-              { title: t.care, body: design.care },
-              { title: t.origin, body: design.origin },
-            ]}
-          />
+            {design.origin && (
+              <details className={sectionClass}>
+                <summary className={summaryClass}>
+                  {t.sections.howMade}
+                  <span aria-hidden="true" className="text-gold group-open:rotate-45 transition-transform">+</span>
+                </summary>
+                <p className="pb-5 whitespace-pre-line text-small text-foreground/85">{design.origin}</p>
+              </details>
+            )}
+            <details className={sectionClass}>
+              <summary className={summaryClass}>
+                {t.sections.delivery}
+                <span aria-hidden="true" className="text-gold group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p className="pb-5 text-small text-foreground/85">
+                {included}.{courierDays !== null && <> {t.deliveryDays.replace("{days}", courierDays.toLocaleString(locale))}</>}{" "}
+                <Link href="/shipping" className="underline underline-offset-4">
+                  {dict.footer.links.shipping}
+                </Link>
+              </p>
+            </details>
+            <details className={sectionClass}>
+              <summary className={summaryClass}>
+                {t.sections.changes}
+                <span aria-hidden="true" className="text-gold group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p className="pb-5 text-small text-foreground/85">
+                {t.changesBody}{" "}
+                <Link href="/returns" className="underline underline-offset-4">
+                  {t.changesLink}
+                </Link>
+              </p>
+            </details>
+          </div>
         </div>
       </div>
 
       {look.length > 0 && (
-        <section aria-labelledby="look-title" className="mt-20 border-t border-border/60 px-4 pt-12 md:mt-28 md:px-0 md:pt-16">
-          <h2 id="look-title" className="font-heading text-4xl font-light md:text-5xl">
+        <section aria-labelledby="look-title" className="mt-20 border-t border-border/70 px-4 pt-12 md:mt-28 md:px-0 md:pt-16">
+          <h2 id="look-title" className="font-heading text-h1 font-light">
             {t.completeTheLook}
           </h2>
-          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-10 md:gap-x-8 lg:grid-cols-4">
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-10 md:gap-x-6 lg:grid-cols-4">
             {look.map((d) => (
               <li key={d.id}>
                 <ProductCard design={d} dict={dict} />

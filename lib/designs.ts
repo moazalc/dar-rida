@@ -23,6 +23,8 @@ export type ShopDesign = {
   price: number | null;
   currency: Currency;
   leadTime: string | null;
+  /** Team-set making time; null uses the store default. Server-side only, for the delivery estimate. */
+  makingDays: number | null;
   composition: string | null;
   care: string | null;
   origin: string | null;
@@ -47,6 +49,7 @@ function toShop(d: Design, market: Market): ShopDesign {
     price: designPrice(d, market),
     currency: market.currency,
     leadTime: d.leadTime ?? null,
+    makingDays: d.makingDays ?? null,
     composition: d.composition?.trim() || null,
     care: d.care?.trim() || null,
     origin: d.origin?.trim() || null,

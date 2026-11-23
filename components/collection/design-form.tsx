@@ -13,7 +13,18 @@ import { NOTES_MAX, type Measurements } from "@/lib/measurements";
  * Measurements, notes and Add to bag for one collection design. Signed in
  * (`profiles` is an array), her saved sets are offered and new ones can be saved.
  */
-export function DesignForm({ slug, available, profiles }: { slug: string; available: boolean; profiles: SavedProfile[] | null }) {
+export function DesignForm({
+  slug,
+  available,
+  profiles,
+  priceLabel,
+}: {
+  slug: string;
+  available: boolean;
+  profiles: SavedProfile[] | null;
+  /** "AED 1,450", shown on the button. */
+  priceLabel: string | null;
+}) {
   const { dict } = useI18n();
   const t = dict.product;
   const router = useRouter();
@@ -72,7 +83,7 @@ export function DesignForm({ slug, available, profiles }: { slug: string; availa
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t.notesPlaceholder}
-          className="border border-border/70 bg-background px-3 py-2 text-base placeholder:text-muted-foreground/70"
+          className="rounded-lg border border-input bg-card px-3 py-2 text-base placeholder:text-muted-foreground/70"
         />
       </div>
 
@@ -80,9 +91,9 @@ export function DesignForm({ slug, available, profiles }: { slug: string; availa
         <button
           type="submit"
           disabled={pending || !measurements || !available}
-          className="inline-flex h-14 items-center justify-center bg-primary px-10 text-sm tracking-[0.16em] text-primary-foreground uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-14 items-center justify-center rounded-lg bg-primary px-10 py-3 font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {pending ? t.adding : t.addToBag}
+          {pending ? t.adding : priceLabel ? t.addToBagPrice.replace("{price}", priceLabel) : t.addToBag}
         </button>
         {!result && (
           <p className="text-sm text-muted-foreground">{!available ? dict.market.notHere : measurements ? t.ready : t.incomplete}</p>

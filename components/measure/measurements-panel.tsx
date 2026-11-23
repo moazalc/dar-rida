@@ -8,6 +8,8 @@ import { UnitSwitch } from "@/components/measure/unit-switch";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { useUnit } from "@/components/providers/unit-provider";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { SignatureDrawing } from "@/components/measure/signature-drawing";
+import { plausibility } from "@/lib/signature";
 import {
   convertToGrid,
   formatMeasurement,
@@ -65,6 +67,8 @@ export function MeasurementsPanel({
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<"steps" | "review" | "all">("steps");
   const [pendingUnit, setPendingUnit] = useState<Unit | null>(null);
+  // Whose measurements these are, when they come from (or are saved as) a named set.
+  const [owner, setOwner] = useState<string | null>(null);
 
   const unit = draft.unit;
   // Centimetre-only countries see no switch, unless an older set in inches needs converting.
@@ -108,12 +112,16 @@ export function MeasurementsPanel({
 
   function save() {
     if (!isComplete(draft)) return;
-    onChange({ ...draft }, offerSave && saveChecked && chosenName ? chosenName : null);
+    const savedAs = offerSave && saveChecked && chosenName ? chosenName : null;
+    if (savedAs) setOwner(savedAs);
+    else if (!profiles.some((p) => p.name === owner && same(draft, p.measurements))) setOwner(null);
+    onChange({ ...draft }, savedAs);
     setOpen(false);
   }
 
   function pickProfile(p: SavedProfile) {
     setDraft({ ...p.measurements });
+    setOwner(p.name);
     setUnit(p.measurements.unit);
     setPendingUnit(null);
     setMode("review");
@@ -174,32 +182,48 @@ export function MeasurementsPanel({
 
   return (
     <>
-      <section aria-labelledby="measurements-title" className="flex flex-col gap-4 border border-border/70 p-5 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="measurements-title" className="font-heading text-3xl">
-            {title ?? t.title}
-          </h2>
-          <div className="flex items-center gap-4">
-            {showSwitch && <UnitSwitch value={pendingUnit ?? unit} onChange={requestUnit} />}
+      <section aria-labelledby="measurements-title" className="ticket flex flex-col gap-4 p-5 md:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
             {value && (
-              <button type="button" onClick={openPanel} className={linkClass}>
-                {t.edit}
-              </button>
+              <p className="text-caption tracking-[0.24em] text-gold-ink uppercase">{owner ? t.ticketFor : t.ticketYou}</p>
             )}
+            <h2 id="measurements-title" className="font-heading text-h2">
+              {value ? owner ?? title ?? t.title : title ?? t.title}
+            </h2>
           </div>
+          <div className="flex items-center gap-4">{showSwitch && <UnitSwitch value={pendingUnit ?? unit} onChange={requestUnit} />}</div>
         </div>
         {savedChips}
         {value ? (
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
-            {measurementKeys.map((m) => (
-              <div key={m} className="flex min-w-0 flex-col">
-                <dt className="text-[0.6875rem] tracking-[0.14em] text-muted-foreground uppercase">{t.fields[m].label}</dt>
-                <dd className="tabular-nums">
-                  <bdi>{fmt(m, value[m], value.unit)}</bdi>
-                </dd>
-              </div>
+          <>
+            <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-center gap-5">
+              <SignatureDrawing measurements={value} label={t.drawingLabel} className="max-h-64" />
+              <dl className="flex flex-col gap-2">
+                {measurementKeys.map((m) => (
+                  <div key={m} className="flex items-baseline gap-2">
+                    <dt className="text-caption tracking-[0.14em] whitespace-nowrap text-muted-foreground uppercase">{t.fields[m].label}</dt>
+                    <span aria-hidden="true" className="leader" />
+                    <dd className="font-heading text-lg tabular-nums">
+                      <bdi>{fmt(m, value[m], value.unit)}</bdi>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            {plausibility(value).map((w) => (
+              <p key={w} role="note" className="border-s-2 border-gold bg-muted px-4 py-3 text-small">
+                {t.warnings[w]}
+              </p>
             ))}
-          </dl>
+            <button
+              type="button"
+              onClick={openPanel}
+              className="min-h-11 self-start rounded-lg border border-line-strong px-5 text-small hover:bg-muted"
+            >
+              {t.change}
+            </button>
+          </>
         ) : (
           <>
             <p className="text-sm text-muted-foreground">{t.intro}</p>
@@ -209,7 +233,7 @@ export function MeasurementsPanel({
             <button
               type="button"
               onClick={openPanel}
-              className="h-12 self-start border border-foreground px-6 text-xs tracking-[0.16em] uppercase transition-colors hover:bg-foreground hover:text-background"
+              className="min-h-12 self-start rounded-lg bg-primary px-6 text-small font-medium text-primary-foreground"
             >
               {entered.length ? t.edit : t.add}
             </button>
