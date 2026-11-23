@@ -335,6 +335,7 @@ export const Orders: CollectionConfig = {
         { name: "ownerNotifiedAt", type: "date", admin: { ...readOnly, date: { pickerAppearance: "dayAndTime" } } },
         { name: "customerNotifiedAt", type: "date", admin: { ...readOnly, date: { pickerAppearance: "dayAndTime" } } },
         { name: "shippedEmailSentAt", label: "Shipped email sent", type: "date", admin: { ...readOnly, date: { pickerAppearance: "dayAndTime" } } },
+        { name: "reviewEmailSentAt", label: "Review request sent", type: "date", admin: { ...readOnly, date: { pickerAppearance: "dayAndTime" } } },
         { name: "cartToken", type: "text", admin: { hidden: true } },
       ],
     },

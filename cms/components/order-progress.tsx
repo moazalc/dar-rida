@@ -93,6 +93,8 @@ export function OrderProgress() {
       if (action === "ship") {
         if (result.emailed) toast.success(t("Shipped. The customer has been emailed.", "تم الشحن وأُرسل بريد للعميلة.")[lang]);
         else toast.warning(t("Shipped, but the email didn't go out. Resend it below.", "تم الشحن، لكن البريد لم يُرسل. أعد إرساله أدناه.")[lang]);
+      } else if (action === "deliver" && result.emailed) {
+        toast.success(t("Delivered. We've asked her for a review.", "تم التسليم وطُلب منها تقييم.")[lang]);
       } else toast.success(STATUS_LABEL[action === "start" ? "in_production" : action === "deliver" ? "completed" : "cancelled"][lang]);
       setTimeout(() => window.location.reload(), 700);
     } catch {

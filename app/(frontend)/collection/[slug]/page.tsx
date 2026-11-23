@@ -18,6 +18,9 @@ import { getLocale } from "@/lib/i18n/locale";
 import { countryName, formatMoney, marketView } from "@/lib/markets";
 import { addDays, deliveryDays, makingDays } from "@/lib/orders/fulfilment";
 import { payloadClient } from "@/lib/payload";
+import { approvedReviews, reviewSummary } from "@/lib/reviews/server";
+import { Rating } from "@/components/commerce/rating";
+import { ReviewList } from "@/components/reviews/review-list";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -43,12 +46,14 @@ export default async function DesignPage({ params }: Props) {
   if (!design) notFound();
   const t = dict.product;
   const payload = await payloadClient();
-  const [settings, shipping, look, house, profiles] = await Promise.all([
+  const [settings, shipping, look, house, profiles, reviews, stars] = await Promise.all([
     payload.findGlobal({ slug: "store-settings", locale }),
     payload.findGlobal({ slug: "shipping" }),
     getLook(design, locale),
     getHouse(locale),
     savedProfiles(),
+    approvedReviews(locale, design.id),
+    reviewSummary(design.id),
   ]);
   const view = marketView(country);
   const leadTime = design.leadTime ?? settings.defaultLeadTime;
@@ -124,6 +129,16 @@ export default async function DesignPage({ params }: Props) {
               <h1 className="font-heading text-display font-light">{design.name}</h1>
               <SaveButton designId={design.id} name={design.name} className="-me-2 mt-1 shrink-0 border border-border/70 hover:bg-muted" />
             </div>
+            {stars && (
+              <a href="#reviews-title" className="inline-flex min-h-11 items-center gap-2 self-start text-small text-muted-foreground hover:text-foreground">
+                <Rating value={stars.average} label={dict.reviews.stars.replace("{rating}", stars.average.toLocaleString(locale))} />
+                <span className="underline underline-offset-4">
+                  {(stars.count === 1 ? dict.reviews.summaryOne : dict.reviews.summary)
+                    .replace("{average}", stars.average.toLocaleString(locale))
+                    .replace("{count}", stars.count.toLocaleString(locale))}
+                </span>
+              </a>
+            )}
           </div>
 
           {design.price === null ? (
@@ -223,6 +238,17 @@ export default async function DesignPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {reviews.length > 0 && (
+        <section aria-labelledby="reviews-title" className="mt-20 border-t border-border/70 px-4 pt-12 md:mt-28 md:px-0 md:pt-16">
+          <h2 id="reviews-title" className="scroll-mt-28 font-heading text-h1 font-light">
+            {dict.reviews.title}
+          </h2>
+          <div className="mt-8 md:mt-10">
+            <ReviewList reviews={reviews} dict={dict} locale={locale} />
+          </div>
+        </section>
+      )}
 
       {look.length > 0 && (
         <section aria-labelledby="look-title" className="mt-20 border-t border-border/70 px-4 pt-12 md:mt-28 md:px-0 md:pt-16">

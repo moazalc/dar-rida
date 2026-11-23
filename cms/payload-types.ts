@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     orders: Order;
+    reviews: Review;
     customers: Customer;
     designs: Design;
     tags: Tag;
@@ -83,6 +84,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     designs: DesignsSelect<false> | DesignsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -259,6 +261,7 @@ export interface Order {
   ownerNotifiedAt?: string | null;
   customerNotifiedAt?: string | null;
   shippedEmailSentAt?: string | null;
+  reviewEmailSentAt?: string | null;
   cartToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -672,6 +675,29 @@ export interface Customer {
   createdAt: string;
 }
 /**
+ * Approve a review to show it on the design's page and on Home. Only buyers can leave one.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  status: 'pending' | 'approved' | 'hidden';
+  rating: number;
+  body: string;
+  /**
+   * First name and last initial.
+   */
+  name: string;
+  country?: string | null;
+  locale?: string | null;
+  photo?: (number | null) | Media;
+  design: number | Design;
+  order: number | Order;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Codes customers can enter in the bag. Leave a limit empty for none.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -822,6 +848,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'reviews';
+        value: number | Review;
       } | null)
     | ({
         relationTo: 'customers';
@@ -986,7 +1016,25 @@ export interface OrdersSelect<T extends boolean = true> {
   ownerNotifiedAt?: T;
   customerNotifiedAt?: T;
   shippedEmailSentAt?: T;
+  reviewEmailSentAt?: T;
   cartToken?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  status?: T;
+  rating?: T;
+  body?: T;
+  name?: T;
+  country?: T;
+  locale?: T;
+  photo?: T;
+  design?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }

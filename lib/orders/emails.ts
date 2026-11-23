@@ -293,3 +293,25 @@ export function measurementsChangedEmail(order: Order, lineName: string, before:
   const text = [subject, "", ...rows.map((r) => `${r.label}: ${r.before} → ${r.after}${r.changed ? "  (changed)" : ""}`), "", adminUrl].join("\n");
   return { subject, html, text };
 }
+
+/** After delivery: "how was it?", with her own review link. */
+export function reviewRequestEmail(order: Order, dict: Dictionary, link: string): Email {
+  const t = dict.reviewEmail;
+  const locale = order.locale === "ar" ? "ar" : "en";
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const number = order.number ?? "";
+  const first = order.customerName?.trim().split(/\s+/)[0];
+  const greeting = first ? t.greeting.replace("{name}", first) : t.greetingNoName;
+  const html = shell(
+    `<p style="font-family:${SERIF};font-size:30px;margin:0 0 8px">${esc(greeting)}</p>
+<p style="margin:0 0 20px">${esc(t.intro)}</p>
+<p style="margin:0 0 12px;font-size:12px;letter-spacing:0.2em;color:${MUTED};text-transform:uppercase">${esc(t.order)} <span dir="ltr">${esc(number)}</span></p>
+<p style="margin:24px 0"><a href="${esc(link)}" style="display:inline-block;background:${INK};color:#fbf8f2;text-decoration:none;padding:14px 28px;font-size:13px;letter-spacing:0.16em;text-transform:uppercase">${esc(t.cta)}</a></p>
+<p style="margin:0;color:${MUTED};font-size:13px">${esc(t.note)}</p>
+<p style="margin:28px 0 0;font-family:${SERIF};font-size:18px">${esc(t.signoff).replace(/\n/g, "<br>")}</p>`,
+    dir,
+    locale,
+  );
+  const text = [greeting, t.intro, "", `${t.order} ${number}`, "", `${t.cta}: ${link}`, "", t.note, "", t.signoff].join("\n");
+  return { subject: t.subject.replace("{number}", number), html, text };
+}

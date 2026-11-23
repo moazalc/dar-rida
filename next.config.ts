@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Two root layouts (the shop and the admin), so unmatched URLs need their own 404.
     globalNotFound: true,
+    // A review can carry one photo of up to 5 MB (lib/reviews/logic.ts), plus the form around it.
+    serverActions: { bodySizeLimit: "6mb" },
   },
   turbopack: {
     rules: {

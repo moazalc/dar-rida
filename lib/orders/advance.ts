@@ -13,7 +13,7 @@ import {
   type OrderAction,
   type ShipInput,
 } from "./fulfilment";
-import { sendShippedEmail } from "./notify";
+import { sendReviewRequestEmail, sendShippedEmail } from "./notify";
 
 export type AdvanceInput = ShipInput & { reason?: unknown };
 
@@ -85,5 +85,6 @@ export async function advanceOrder(id: number, action: OrderAction, input: Advan
   if (!saved) return { ok: false, error: "changed" };
 
   if (action === "ship") return { ok: true, status: to, emailed: await sendShippedEmail(saved) };
+  if (action === "deliver") return { ok: true, status: to, emailed: await sendReviewRequestEmail(saved) };
   return { ok: true, status: to };
 }

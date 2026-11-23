@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/stripe";
 import { locales } from "@/lib/i18n/config";
 
-const PRIVATE = ["/account", "/cart", "/checkout", "/search", "/styleguide"];
+const PRIVATE = ["/account", "/cart", "/checkout", "/search", "/styleguide", "/saved", "/track", "/review"];
 
 /**
  * Served outside the site password and the coming-soon page (see proxy.ts), so
