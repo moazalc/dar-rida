@@ -12,6 +12,7 @@ const links = [
   { href: "/account/measurements", key: "measurements" },
   { href: "/account/addresses", key: "addresses" },
   { href: "/account/details", key: "details" },
+  { href: "/saved", key: "saved" },
 ] as const;
 
 /** The account's side menu: a row of tabs on phones, a column on wide screens. */
