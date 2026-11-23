@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DesignForm } from "@/components/collection/design-form";
 import { DesignTile } from "@/components/collection/design-tile";
+import { SaveButton } from "@/components/commerce/save-button";
 import { ProductCard } from "@/components/collection/product-card";
 import { ProductGallery } from "@/components/collection/product-gallery";
 import { Price } from "@/components/commerce/price";
@@ -119,7 +120,10 @@ export default async function DesignPage({ params }: Props) {
               <bdi dir="ltr">{design.code}</bdi>
               {design.cut && <> · {design.cut}</>} · {t.madeToOrder}
             </p>
-            <h1 className="font-heading text-display font-light">{design.name}</h1>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="font-heading text-display font-light">{design.name}</h1>
+              <SaveButton designId={design.id} name={design.name} className="-me-2 mt-1 shrink-0 border border-border/70 hover:bg-muted" />
+            </div>
           </div>
 
           {design.price === null ? (

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "@/components/locale-link";
 import { DesignTile } from "@/components/collection/design-tile";
+import { SaveButton } from "@/components/commerce/save-button";
 import type { ShopDesign } from "@/lib/designs";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { formatLocalMoney, formatMoney } from "@/lib/markets";
@@ -13,6 +14,7 @@ export function ProductCard({ design, dict }: { design: ShopDesign; dict: Dictio
   const [first, second] = design.images;
 
   return (
+    <div className="relative">
     <Link href={`/collection/${design.slug}`} className="group flex flex-col gap-4">
       <div className="relative aspect-[4/5] overflow-hidden bg-muted">
         {first ? (
@@ -65,5 +67,7 @@ export function ProductCard({ design, dict }: { design: ShopDesign; dict: Dictio
         </p>
       </div>
     </Link>
+      <SaveButton designId={design.id} name={design.name} className="absolute end-2 top-2 bg-background/90 text-foreground hover:bg-background md:end-3 md:top-3" />
+    </div>
   );
 }
