@@ -6,6 +6,7 @@ import * as migration_20261119_140437_admin_fulfilment from './20261119_140437_a
 import * as migration_20261122_071203_team_notes from './20261122_071203_team_notes';
 import * as migration_20261122_074311_waist_replaces_height from './20261122_074311_waist_replaces_height';
 import * as migration_20261123_080316_seven_locales from './20261123_080316_seven_locales';
+import * as migration_20261123_160626_redesign_pages from './20261123_160626_redesign_pages';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261123_080316_seven_locales.up,
     down: migration_20261123_080316_seven_locales.down,
-    name: '20261123_080316_seven_locales'
+    name: '20261123_080316_seven_locales',
+  },
+  {
+    up: migration_20261123_160626_redesign_pages.up,
+    down: migration_20261123_160626_redesign_pages.down,
+    name: '20261123_160626_redesign_pages'
   },
 ];

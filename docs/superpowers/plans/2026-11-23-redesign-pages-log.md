@@ -17,18 +17,14 @@ Mock-ups: the design canvas artifact (claude.ai/artifact/QHKxrFcSoGp3jJFH9Ez5ZD)
 - Collection with tags + side filters (daf57ec). Product page A + signature drawing (2c18e51).
 - Bag, discount codes, gift/WhatsApp at Stripe, order confirmed + timeline (8534bba). LYD display for Libya.
 - Track order + order view + measurement edits (548cdc7).
-- Wishlist started: lib/saved.ts, SavedProvider in layout, SaveButton, saved actions, customers.saved. NOT DONE: hearts on cards/product page, the /saved page.
-- Not verified locally: a real Stripe checkout (no Stripe keys locally). Test on staging: coupon, custom fields, webhook saving gift fields.
-
-## Schema changes waiting for one migration (run `pnpm payload migrate:create redesign_pages` before staging)
-- store-settings: `house` group (whatsapp, email, replyTime, hours), `appointments` group (videoMinutes, homeFee, homeCities), `showLyd`.
-- New collections: `tags`, `discount-codes`. designs: `tagline`, `tags`, `priceLyd`. carts: `discountCode`, lines `priceSeen`/`currencySeen`.
-- customers: `saved`.
-- orders: `discount`, `discountCode`, `gift`, `giftNote`, `whatsappUpdates`.
+- Saved designs: hearts on cards and the product page, /saved page (992f5bf).
+- Reviews (6b31487): `reviews` collection, request email on "mark delivered" with an HMAC link (/review/DR-xxxx?k=), verified-buyer form with optional photo (bytes checked, 5 MB; server action body limit raised to 6 MB), owner approves; stars + section on the product page and Home.
+- Account overview + sign-in restyle (68b0bf8).
+- Help pages (c2d60ec): Appointments request form (`appointments` collection, emailed to the new-order addresses), How it works, Care, Gifts; Contact reads the admin's house details and ?topic= / ?order=; shipping shows "Included"; returns/FAQ placeholders replaced.
+- Home (c097ec3): hero film with pause, promise, trust line, making story (GSAP, reduced-motion safe), reviews, appointment ticket. Paths/Invitation/Detail removed.
+- Migration `20261123_160626_redesign_pages` covers every schema change above; ran clean on an empty database after all earlier migrations.
+- Not verified locally: a real Stripe checkout (no Stripe keys locally); emails (no email adapter locally). Test on staging: coupon, custom fields, webhook saving gift fields, review and appointment emails. If the server's reverse proxy limits request size, allow 6 MB for review photos.
 
 ## Next
-- Collection (banner + side filters, tags), product (layout A, measure ticket, fitting/ask-about-fit), signature drawing.
-- Bag (espresso summary, states), discount codes, checkout (gift custom fields, WhatsApp consent), order confirmed.
-- Phase 3: account restyle + sign-in, order page edits, track order, wishlist, reviews.
-- Phase 4: help pages incl. How it works, Appointments (request form), care, gifts, 404/error/coming soon.
-- Phase 5: Home. Phase 6: translations.
+- Phase 6: translations for fr, ru, tr, de, es (files are empty and fall back to English; only en and ar are published).
+- Not restyled: 404, error and coming-soon pages; legal pages (text unchanged).
