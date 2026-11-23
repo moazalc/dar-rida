@@ -14,9 +14,17 @@ const deliveryDays: Field = {
   type: "number",
   min: 1,
   max: 60,
-  admin: { step: 1, description: "For the team only: after shipping, the dashboard expects delivery around then." },
+  admin: {
+    step: 1,
+    description: "Shown to customers on the Shipping page, the bag and the order page, and the dashboard expects delivery around then. Empty shows a dash.",
+  },
 };
 
+/**
+ * The old per-order fee. Kept in the database for orders placed before the
+ * one-price rule, but hidden and never charged: shipping and duties are now
+ * inside every design's price.
+ */
 function feeRow(currency: "AED" | "USD", what: string): Field {
   return {
     type: "row",
@@ -28,23 +36,23 @@ function feeRow(currency: "AED" | "USD", what: string): Field {
         required: true,
         min: 0,
         defaultValue: 0,
-        admin: { step: 1, description: `Per order${what}. 0 for free shipping.` },
+        admin: { hidden: true, step: 1, description: `Per order${what}. No longer charged.` },
       },
       {
         name: "freeOver",
         label: `Free over (${currency})`,
         type: "number",
         min: 0,
-        admin: { step: 1, description: "Optional: shipping is free when the bag is worth at least this much." },
+        admin: { hidden: true, step: 1 },
       },
     ],
   };
 }
 
 /**
- * Shipping fees. The UAE pays one flat fee in dirhams. Everywhere else pays in
- * dollars, by zone: the first zone that lists the country, or rest of world.
- * The customer sees the fee in the bag before checkout.
+ * Delivery zones and their usual delivery days. One price: shipping, duties
+ * and taxes are inside every design's price, so nothing here is charged. A
+ * country uses the first zone that lists it, else rest of world.
  */
 export const Shipping: GlobalConfig = {
   slug: "shipping",

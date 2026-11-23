@@ -68,8 +68,9 @@ export async function startCheckout(locale: Locale): Promise<CheckoutResult> {
         currency: bag.currency,
         shippingCountry: bag.country,
         subtotal: bag.subtotal,
-        shipping: bag.shipping!.fee,
-        shippingZone: bag.shipping!.zone,
+        // One price: shipping and duties are inside the designs' prices.
+        shipping: 0,
+        shippingZone: bag.delivery!.zone,
         total: bag.total,
         // Order emails exist in English and Arabic only; the other languages get English until they are translated.
         locale: locale === "ar" ? "ar" : "en",
@@ -152,15 +153,7 @@ async function createSession(
       payment_intent_data: { metadata: { orderId: String(order.id), orderNumber: order.number ?? "" } },
       // Only the country the bag was priced for, so a market's prices can't ship elsewhere.
       shipping_address_collection: { allowed_countries: [bag.country!] },
-      shipping_options: [
-        {
-          shipping_rate_data: {
-            type: "fixed_amount",
-            fixed_amount: { amount: bag.shipping!.fee, currency: bag.currency },
-            display_name: bag.shipping!.free ? dict.cart.shippingFree : dict.cart.shipping,
-          },
-        },
-      ],
+      // No shipping line: shipping, duties and taxes are already in each price.
       phone_number_collection: { enabled: true },
       // Signed in: Stripe starts with her saved name, phone and address, and
       // saves back anything she changes.

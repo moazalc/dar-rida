@@ -14,7 +14,7 @@ import { getCountry } from "@/lib/country";
 import { marketFor, type Country, type Currency, type Market } from "@/lib/markets";
 import { getCustomer } from "@/lib/customers";
 import { payloadClient } from "@/lib/payload";
-import { shippingFor, type ShippingQuote } from "@/lib/shipping";
+import { deliveryFor, type Delivery } from "@/lib/shipping";
 import { unitPrice, type PricedDesign } from "./pricing";
 
 // The bag lives in the database, found by a random token in an httpOnly
@@ -202,9 +202,9 @@ export type Bag = {
   currency: Currency;
   /** Minor units. */
   subtotal: number;
-  /** Null until the country is known or while the bag is empty. */
-  shipping: ShippingQuote | null;
-  /** Subtotal plus shipping, minor units. */
+  /** Delivery zone and usual days; null until the country is known or while the bag is empty. Never a fee: it's in the price. */
+  delivery: Delivery | null;
+  /** What she pays, minor units: the subtotal, everything included. */
   total: number;
   /** Every line can be bought, has today's measurements, and the country is known. */
   ready: boolean;
@@ -297,7 +297,7 @@ export async function priceCart(cart: Cart, locale: Locale, dict: Dictionary, di
   });
 
   const subtotal = lines.reduce((sum, l) => sum + (l.unitPrice ?? 0) * l.quantity, 0);
-  const shipping = country && shippingSettings ? shippingFor(country, subtotal, shippingSettings) : null;
+  const delivery = country && shippingSettings ? deliveryFor(country, shippingSettings) : null;
   return {
     cart,
     lines,
@@ -306,9 +306,9 @@ export async function priceCart(cart: Cart, locale: Locale, dict: Dictionary, di
     market,
     currency: market.currency,
     subtotal,
-    shipping,
-    total: subtotal + (shipping?.fee ?? 0),
-    ready: lines.length > 0 && shipping !== null && lines.every((l) => l.unitPrice !== null && !l.needsMeasurements),
+    delivery,
+    total: subtotal,
+    ready: lines.length > 0 && delivery !== null && lines.every((l) => l.unitPrice !== null && !l.needsMeasurements),
   };
 }
 

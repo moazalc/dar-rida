@@ -78,10 +78,10 @@ export default async function CartPage() {
                 <dt>{t.subtotal}</dt>
                 <dd>{priced ? <bdi>{formatMoney(bag.subtotal, bag.currency)}</bdi> : "—"}</dd>
               </div>
-              {priced && bag.shipping && (
+              {priced && bag.delivery && (
                 <div className="flex items-baseline justify-between gap-4">
                   <dt>{t.shipping}</dt>
-                  <dd>{bag.shipping.free ? t.shippingFree : <bdi>{formatMoney(bag.shipping.fee, bag.currency)}</bdi>}</dd>
+                  <dd>{t.included}</dd>
                 </div>
               )}
               <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-border/60 pt-4">

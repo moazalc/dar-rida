@@ -1,34 +1,29 @@
-import { toMinor, type Country } from "@/lib/markets";
-
-/** The Shipping settings as the admin stores them: amounts in whole AED or USD. */
-export type ShippingSettings = {
-  uae?: { fee?: number | null; freeOver?: number | null } | null;
-  zones?: { name: string; countries?: string[] | null; fee?: number | null; freeOver?: number | null }[] | null;
-  restOfWorld?: { fee?: number | null; freeOver?: number | null } | null;
-};
-
-export type ShippingQuote = {
-  /** Minor units of the market's currency; 0 when free. */
-  fee: number;
-  /** For the order and the workshop: "UAE", the zone's name, or "Rest of world". */
-  zone: string;
-  free: boolean;
-};
-
-function quote(zone: string, rule: { fee?: number | null; freeOver?: number | null } | null | undefined, subtotal: number): ShippingQuote {
-  const fee = toMinor(rule?.fee) ?? 0;
-  const freeOver = toMinor(rule?.freeOver);
-  const free = fee === 0 || (freeOver !== null && subtotal >= freeOver);
-  return { fee: free ? 0 : fee, zone, free };
-}
+import type { Country } from "@/lib/markets";
 
 /**
- * Shipping to a country for a bag subtotal (minor units). The UAE has one flat
- * fee in AED; elsewhere the first zone that lists the country applies, or the
- * rest-of-world fee, in USD.
+ * The Shipping settings as the admin stores them. Since the one-price rule
+ * (blueprint §4) shipping and duties are inside every design's price: the old
+ * fee fields are kept in the database but never charged.
  */
-export function shippingFor(country: Country, subtotal: number, settings: ShippingSettings): ShippingQuote {
-  if (country === "AE") return quote("UAE", settings.uae, subtotal);
+type Zone = { fee?: number | null; freeOver?: number | null; deliveryDays?: number | null };
+export type ShippingSettings = {
+  uae?: Zone | null;
+  zones?: ({ name: string; countries?: string[] | null } & Zone)[] | null;
+  restOfWorld?: Zone | null;
+};
+
+export type Delivery = {
+  /** For the order and the workshop: "UAE", the zone's name, or "Rest of world". */
+  zone: string;
+  /** Usual days from shipping to her door, or null when the owner hasn't set them. */
+  days: number | null;
+};
+
+const days = (z: Zone | null | undefined) => (typeof z?.deliveryDays === "number" && z.deliveryDays > 0 ? z.deliveryDays : null);
+
+/** Where an order to this country ships from the settings' point of view, and how long delivery usually takes. */
+export function deliveryFor(country: Country, settings: ShippingSettings): Delivery {
+  if (country === "AE") return { zone: "UAE", days: days(settings.uae) };
   const zone = settings.zones?.find((z) => z.countries?.includes(country));
-  return zone ? quote(zone.name, zone, subtotal) : quote("Rest of world", settings.restOfWorld, subtotal);
+  return zone ? { zone: zone.name, days: days(zone) } : { zone: "Rest of world", days: days(settings.restOfWorld) };
 }

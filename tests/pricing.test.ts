@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { designPrice, isValidQuantity, unitPrice, type PricedDesign } from "@/lib/cart/pricing";
 import { formatMoney, isCountry, marketFor, markets, toMinor } from "@/lib/markets";
 import { formatMinorUnits } from "@/lib/money";
-import { shippingFor, type ShippingSettings } from "@/lib/shipping";
+import { deliveryFor, type ShippingSettings } from "@/lib/shipping";
 
 const designs = new Map<number, PricedDesign>([
   [1, { id: 1, price: 400, priceAed: 1500, active: true }],
@@ -58,29 +58,28 @@ describe("unitPrice", () => {
   });
 });
 
-describe("shipping", () => {
+describe("delivery (one price: shipping is inside every price)", () => {
   const settings: ShippingSettings = {
-    uae: { fee: 25, freeOver: 2000 },
+    uae: { fee: 25, freeOver: 2000, deliveryDays: 2 },
     zones: [
-      { name: "GCC", countries: ["SA", "KW", "QA"], fee: 20 },
+      { name: "GCC", countries: ["SA", "KW", "QA"], fee: 20, deliveryDays: 4 },
       { name: "Europe", countries: ["GB", "FR", "DE"], fee: 45, freeOver: 1000 },
     ],
-    restOfWorld: { fee: 60 },
+    restOfWorld: { fee: 60, deliveryDays: 9 },
   };
 
-  it("charges the UAE's flat fee, free over the threshold", () => {
-    expect(shippingFor("AE", 150000, settings)).toEqual({ fee: 2500, zone: "UAE", free: false });
-    expect(shippingFor("AE", 200000, settings)).toEqual({ fee: 0, zone: "UAE", free: true });
+  it("never charges a fee, whatever the old fee fields say", () => {
+    expect(deliveryFor("AE", settings)).toEqual({ zone: "UAE", days: 2 });
+    expect(deliveryFor("LY", settings)).toEqual({ zone: "Rest of world", days: 9 });
   });
 
   it("uses the zone that lists the country, else rest of world", () => {
-    expect(shippingFor("SA", 40000, settings)).toEqual({ fee: 2000, zone: "GCC", free: false });
-    expect(shippingFor("FR", 120000, settings)).toEqual({ fee: 0, zone: "Europe", free: true });
-    expect(shippingFor("LY", 40000, settings)).toEqual({ fee: 6000, zone: "Rest of world", free: false });
+    expect(deliveryFor("SA", settings)).toEqual({ zone: "GCC", days: 4 });
+    expect(deliveryFor("FR", settings)).toEqual({ zone: "Europe", days: null });
   });
 
-  it("is free when no fee is set", () => {
-    expect(shippingFor("US", 40000, {})).toEqual({ fee: 0, zone: "Rest of world", free: true });
+  it("has no days when none are set", () => {
+    expect(deliveryFor("US", {})).toEqual({ zone: "Rest of world", days: null });
   });
 });
 

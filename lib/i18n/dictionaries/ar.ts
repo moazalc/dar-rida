@@ -200,6 +200,7 @@ const ar: Dictionary = {
     subtotal: "المجموع الفرعي",
     shipping: "الشحن",
     shippingFree: "مجاني",
+    included: "مشمول",
     total: "المجموع",
     checkout: "إتمام الطلب",
     checkingOut: "ننقلكِ إلى صفحة الدفع…",

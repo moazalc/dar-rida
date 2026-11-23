@@ -200,6 +200,7 @@ const en = {
     subtotal: "Subtotal",
     shipping: "Shipping",
     shippingFree: "Free",
+    included: "Included",
     total: "Total",
     checkout: "Checkout",
     checkingOut: "Taking you to checkout…",
