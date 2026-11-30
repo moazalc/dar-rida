@@ -44,7 +44,7 @@ const tr: PartialDictionary = {
       ],
       cta: "Nasıl çalışır",
     },
-    reviews: { eyebrow: "Onların sözleriyle", title: "Müşterilerimizden" },
+    reviews: { eyebrow: "Onların sözleriyle", title: "Müşterilerimizden", choose: "Bir yorum seçin", item: "Yorum {n} / {total}", prev: "Önceki yorum", next: "Sonraki yorum", pause: "Yorumları duraklat", play: "Yorumları oynat" },
     appointment: {
       eyebrow: "Randevular",
       title: "Ölçü almaktan emin değil misiniz?",
@@ -57,8 +57,13 @@ const tr: PartialDictionary = {
       eyebrow: "Siparişe özel, el işçiliği",
       title: "Sessiz zarafet,\nsizin için dikildi.",
       shopCollection: "Koleksiyonu keşfedin",
+      atelierEyebrow: "Dubai atölyesi",
+      atelierLine: "Her abaya burada, siz sipariş verdikten sonra başlar.",
     },
     collectionRow: {
+      wordStart: "Rida",
+      wordEnd: "koleksiyonu",
+      shots: ["Önden", "Kol", "Arkadan", "Hareket hâlinde"],
       eyebrow: "Rida koleksiyonu",
       title: "Dört tasarım, ölçüye göre.",
       cta: "Koleksiyonu görün",
@@ -305,6 +310,7 @@ const tr: PartialDictionary = {
     no: "Hayır",
   },
   market: {
+    strip: { uae: "Ücretsiz kargo", libya: "Dünya çapında ücretsiz kargo", global: "Dubai atölyemizde siparişe özel dikilir" },
     shipTo: "Teslimat ülkesi",
     choose: "Ülkenizi seçin",
     search: "Ülke ara",
@@ -890,6 +896,7 @@ const tr: PartialDictionary = {
     },
   },
   footer: {
+    backToTop: "Başa dön",
     shop: "Mağaza",
     help: "Yardım",
     house: "Ev",

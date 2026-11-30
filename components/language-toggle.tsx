@@ -1,7 +1,6 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,13 +18,13 @@ import { useI18n } from "@/components/providers/i18n-provider";
  */
 export function LanguageToggle({ className }: { className?: string }) {
   const { locale, dict, locales: shown } = useI18n();
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function switchTo(next: Locale) {
     startTransition(async () => {
       await setLocale(next);
-      router.push(switchLocalePath(window.location.pathname, next) + window.location.search + window.location.hash);
+      // A full load: the page language and direction live in the root layout, which a soft navigation keeps.
+      window.location.assign(switchLocalePath(window.location.pathname, next) + window.location.search + window.location.hash);
     });
   }
 

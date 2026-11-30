@@ -42,7 +42,7 @@ const ar: Dictionary = {
       ],
       cta: "كيف نعمل",
     },
-    reviews: { eyebrow: "بكلماتهنّ", title: "من عميلاتنا" },
+    reviews: { eyebrow: "بكلماتهنّ", title: "من عميلاتنا", choose: "اختاري رأياً", item: "الرأي {n} من {total}", prev: "الرأي السابق", next: "الرأي التالي", pause: "إيقاف الآراء", play: "تشغيل الآراء" },
     appointment: {
       eyebrow: "المواعيد",
       title: "غير متأكدة من القياس؟",
@@ -55,8 +55,13 @@ const ar: Dictionary = {
       eyebrow: "تُفصَّل حسب الطلب، يدويًا",
       title: "أناقةٌ هادئة،\nتُفصَّلُ لأجلكِ.",
       shopCollection: "اكتشفي المجموعة",
+      atelierEyebrow: "مشغلنا في دبي",
+      atelierLine: "كل عباية تبدأ هنا، بعد أن تطلبيها.",
     },
     collectionRow: {
+      wordStart: "مجموعة",
+      wordEnd: "رِدا",
+      shots: ["من الأمام", "الكُم", "من الخلف", "في الحركة"],
       eyebrow: "مجموعة رِدا",
       title: "أربعة تصاميم، تُفصَّل على قياسكِ.",
       cta: "تصفّحي المجموعة",
@@ -303,6 +308,7 @@ const ar: Dictionary = {
     no: "لا",
   },
   market: {
+    strip: { uae: "شحن مجاني", libya: "شحن مجاني لكل الدول", global: "يُصنع عند الطلب في مشغلنا في دبي" },
     shipTo: "الشحن إلى",
     choose: "اختاري بلدكِ",
     search: "ابحثي عن بلد",
@@ -923,6 +929,7 @@ const ar: Dictionary = {
     },
   },
   footer: {
+    backToTop: "العودة إلى الأعلى",
     shop: "تسوّقي",
     help: "المساعدة",
     house: "الدار",

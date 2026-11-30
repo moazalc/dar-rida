@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { setShippingCountry } from "@/app/(frontend)/cart/actions";
+import { Flag } from "@/components/flag";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { setLocale } from "@/lib/i18n/actions";
@@ -53,7 +54,8 @@ function MarketForm({ country, onDone }: { country: Country | null; onDone: () =
       if (pickedLocale !== locale) {
         await setLocale(pickedLocale);
         onDone();
-        router.push(switchLocalePath(window.location.pathname, pickedLocale) + window.location.search + window.location.hash);
+        // A full load: the page language and direction live in the root layout, which a soft navigation keeps.
+      window.location.assign(switchLocalePath(window.location.pathname, pickedLocale) + window.location.search + window.location.hash);
         return;
       }
       onDone();
@@ -84,7 +86,10 @@ function MarketForm({ country, onDone }: { country: Country | null; onDone: () =
           <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
             {shown.map((o) => (
               <label key={o.code} className="flex min-h-12 cursor-pointer items-center justify-between gap-3 border-b border-border/70">
-                <span>{o.name}</span>
+                <span className="flex items-center gap-3">
+                  <Flag code={o.code} />
+                  {o.name}
+                </span>
                 <span className="flex items-center gap-2.5 text-small text-muted-foreground">
                   {marketFor(o.code).currency.toUpperCase()}
                   <input

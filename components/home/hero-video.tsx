@@ -45,8 +45,10 @@ export function HeroVideo({ className }: { className?: string }) {
         tabIndex={-1}
         onPlaying={() => setShown(true)}
       >
-        <source src="/film/atelier-wide.mp4" type="video/mp4" media="(min-aspect-ratio: 4/5)" />
-        <source src="/film/atelier-tall.mp4" type="video/mp4" />
+        {/* The full film at 4K for large screens whose browser plays AV1; 1080p for the rest; a portrait cut for phones. */}
+        <source src="/film/atelier-full-4k.mp4" type='video/mp4; codecs="av01.0.13M.08"' media="(min-aspect-ratio: 4/5) and (min-width: 1280px)" />
+        <source src="/film/atelier-full-1080.mp4" type="video/mp4" media="(min-aspect-ratio: 4/5)" />
+        <source src="/film/atelier-full-phone.mp4" type="video/mp4" />
       </video>
       {/* A clear layer over the film, so a long-press or right-click lands on nothing. */}
       <div className="absolute inset-0" />

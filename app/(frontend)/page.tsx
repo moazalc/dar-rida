@@ -1,10 +1,9 @@
+import { type RidaModel, ridaModels } from "@/components/drawings/rida-drawings";
 import { AppointmentTicket } from "@/components/home/appointment-ticket";
+import { CollectionReveal } from "@/components/home/collection-reveal";
 import { Hero } from "@/components/home/hero";
-import { HowItWorks } from "@/components/home/how-it-works";
-import { MakingStory } from "@/components/home/making-story";
-import { RidaCollection } from "@/components/home/rida-collection";
-import { section } from "@/components/home/section";
-import { ReviewList } from "@/components/reviews/review-list";
+import { HomeReviews } from "@/components/home/home-reviews";
+import { RidaShow } from "@/components/home/rida-show";
 import { getCountry } from "@/lib/country";
 import { APPOINTMENTS_OPEN } from "@/lib/features";
 import { getHouse } from "@/lib/house";
@@ -14,31 +13,41 @@ import { marketView } from "@/lib/markets";
 import { approvedReviews } from "@/lib/reviews/server";
 
 /**
- * Home, in the blueprint's order: the film, the collection, how it works, the making, reviews (only once
- * the owner has approved some), and help with measuring.
+ * Home, staged like a show: the atelier film closing into a frame, a flight
+ * through the arch into the collection, then each design in its own scene.
+ * After that, reviews one at a time (only once the owner has approved some).
  */
 export default async function Home() {
   const locale = await getLocale();
-  const [dict, country, house, reviews] = await Promise.all([getDictionary(locale), getCountry(), getHouse(locale), approvedReviews(locale, undefined, 3)]);
+  const [dict, country, house, reviews] = await Promise.all([getDictionary(locale), getCountry(), getHouse(locale), approvedReviews(locale, undefined, 6)]);
   const view = marketView(country);
   const t = dict.home;
+  const c = t.collectionRow;
+  const month = new Intl.DateTimeFormat(locale === "ar" ? "ar-AE" : locale, { month: "long", year: "numeric" });
 
   return (
     <>
-      <Hero dict={dict} />
-      <RidaCollection dict={dict} />
-      <HowItWorks dict={dict} />
-      <MakingStory eyebrow={t.making.eyebrow} title={t.making.title} chapters={t.making.chapters} cta={t.making.cta} />
+      <Hero t={t.hero} />
+      <CollectionReveal t={{ wordStart: c.wordStart, wordEnd: c.wordEnd, eyebrow: c.eyebrow, title: c.title }} />
+      {ridaModels.map((slug, i) => (
+        <RidaShow key={slug} slug={slug} index={i} total={ridaModels.length} model={c.models[i]!} shots={c.shots} view={c.view} dark={i % 2 === 0} />
+      ))}
       {reviews.length > 0 && (
-        <section aria-labelledby="home-reviews-title" className="mx-auto max-w-[90rem] px-4 pt-20 md:px-10 md:pt-28 xl:px-18">
-          <p className={section.eyebrow}>{t.reviews.eyebrow}</p>
-          <h2 id="home-reviews-title" className={`mt-4 ${section.title}`}>
-            {t.reviews.title}
-          </h2>
-          <div className="mt-10">
-            <ReviewList reviews={reviews} dict={dict} locale={locale} showDesign />
-          </div>
-        </section>
+        <HomeReviews
+          reviews={reviews.map((r) => {
+            const k = ridaModels.indexOf(r.design?.slug as RidaModel);
+            return {
+              id: r.id,
+              body: r.body,
+              name: r.name,
+              rating: r.rating,
+              meta: `${dict.reviews.verified} · ${month.format(new Date(r.createdAt))}`,
+              design: r.design ? { ...r.design, code: k >= 0 ? (c.models[k]?.code ?? null) : null } : null,
+              photo: r.photo ? { url: r.photo.url } : null,
+            };
+          })}
+          t={{ ...t.reviews, stars: dict.reviews.stars }}
+        />
       )}
       {APPOINTMENTS_OPEN && <AppointmentTicket dict={dict} view={view} whatsappUrl={house.whatsappUrl} />}
     </>

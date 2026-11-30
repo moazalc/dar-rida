@@ -1,15 +1,17 @@
 import { ComingSoon } from "@/components/coming-soon";
 import { WhatsAppIcon } from "@/components/icons";
 import Link from "@/components/locale-link";
+import { BackToTop } from "@/components/navigation/back-to-top";
 import { FooterMarketButton } from "@/components/navigation/footer-market-button";
 import { APPOINTMENTS_OPEN } from "@/lib/features";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Country } from "@/lib/markets";
 
 /**
- * Espresso ground. A place for the monogram (until the brand assets arrive,
- * the Arabic wordmark), help on WhatsApp when the number is set, four link
- * columns, how she can pay, and the country/language button.
+ * Espresso ground. Four link columns, centred; help on WhatsApp when the
+ * number is set; how she can pay, and the country/language button. Underneath,
+ * DAR RIDA set edge to edge in light Cormorant, tone on tone, cut off by the
+ * page bottom.
  */
 export function SiteFooter({ dict, country, whatsappUrl }: { dict: Dictionary; country: Country | null; whatsappUrl: string | null }) {
   const l = dict.footer.links;
@@ -55,37 +57,14 @@ export function SiteFooter({ dict, country, whatsappUrl }: { dict: Dictionary; c
   ];
 
   return (
-    <footer data-ground="dark" className="bg-espresso text-ivory">
-      <div className="mx-auto grid max-w-[90rem] grid-cols-2 gap-x-6 gap-y-12 px-4 pt-20 pb-10 md:grid-cols-[3fr_repeat(4,2fr)] md:gap-x-10 md:px-12">
-        <div className="col-span-2 flex flex-col items-start gap-6 md:col-span-1">
-          {/* The monogram's place. The Arabic wordmark stands in until the brand assets arrive. */}
-          <Link href="/" aria-label={dict.common.home} className="flex flex-col items-start font-heading leading-none">
-            <span lang="ar" className="text-4xl">
-              دار رِدا
-            </span>
-            <span lang="en" className="mt-2 ps-[0.4em] text-[0.65rem] tracking-[0.4em]">
-              DAR RIDA
-            </span>
-          </Link>
-          {whatsappUrl && (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-ivory/40 px-4 text-small hover:border-ivory"
-            >
-              <WhatsAppIcon className="text-gold-soft" />
-              {dict.trust.whatsappHelp}
-            </a>
-          )}
-        </div>
-
+    <footer data-ground="dark" className="overflow-hidden bg-espresso text-ivory">
+      <div className="mx-auto grid max-w-5xl grid-cols-2 justify-items-center gap-x-6 gap-y-12 px-4 pt-20 pb-10 text-center md:grid-cols-4 md:gap-x-10 md:px-12">
         {columns.map((col) => (
           <nav key={col.title} aria-labelledby={`footer-${col.title}`}>
             <h2 id={`footer-${col.title}`} className="mb-4 text-caption tracking-[0.28em] text-gold-soft uppercase">
               {col.title}
             </h2>
-            <ul className="flex flex-col gap-1 text-small text-ivory/80">
+            <ul className="flex flex-col items-center gap-1 text-small text-ivory/80">
               {col.links.map((link) => (
                 <li key={link.href}>
                   {"soon" in link && link.soon ? (
@@ -104,14 +83,41 @@ export function SiteFooter({ dict, country, whatsappUrl }: { dict: Dictionary; c
         ))}
       </div>
 
+      {whatsappUrl && (
+        <div className="flex justify-center px-4 pb-10">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg border border-ivory/40 px-4 text-small hover:border-ivory"
+          >
+            <WhatsAppIcon className="text-gold-soft" />
+            {dict.trust.whatsappHelp}
+          </a>
+        </div>
+      )}
+
       <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 border-t border-ivory/15 px-4 py-6 text-small text-ivory/70 md:px-12">
         <p>
           © {new Date().getFullYear()} {dict.common.brandName}
           <span aria-hidden="true"> · </span>
           <span>{dict.footer.payments}</span>
         </p>
+        <BackToTop label={dict.footer.backToTop} />
         <FooterMarketButton country={country} />
       </div>
+
+      {/* The sign-off. Latin in every locale: it is the wordmark, not copy.
+          The negative bottom margin crops it at the page edge on purpose. */}
+      <Link
+        href="/"
+        aria-label={dict.common.home}
+        dir="ltr"
+        lang="en"
+        className="-mb-[0.14em] block overflow-hidden pt-4 text-center font-heading text-[19.5vw] leading-[0.75] font-light tracking-[0.02em] whitespace-nowrap text-gold-soft/25 select-none hover:text-gold-soft/40 transition-colors duration-500"
+      >
+        DAR RIDA
+      </Link>
     </footer>
   );
 }

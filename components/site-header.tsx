@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowRight, Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { ComingSoon } from "@/components/coming-soon";
 import { WhatsAppIcon } from "@/components/icons";
 import Link from "@/components/locale-link";
 import { Logo } from "@/components/logo";
 import { FirstVisitNote } from "@/components/navigation/first-visit-note";
+import { LanguageMenu } from "@/components/navigation/language-menu";
 import { MarketSheet } from "@/components/navigation/market-sheet";
 import { SearchPanel } from "@/components/navigation/search-panel";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { localeLabels, localeShortLabels } from "@/lib/i18n/config";
+import { localeLabels } from "@/lib/i18n/config";
 import { APPOINTMENTS_OPEN } from "@/lib/features";
 import { countryName, marketFor, marketView, type Country } from "@/lib/markets";
 import { cn } from "@/lib/utils";
@@ -28,7 +30,45 @@ export type HeaderProps = {
 const iconButton = "inline-flex size-11 items-center justify-center transition-opacity hover:opacity-70";
 
 /**
- * The market strip (where we ship, everything included, change), then the
+ * On the home page the strip and header float over the film instead of
+ * pushing it down: see-through with ivory type at the top, gone while she
+ * scrolls down through the scenes, back on solid ivory the moment she
+ * scrolls up. Every other page keeps the plain sticky header.
+ */
+function useHomeChrome() {
+  const pathname = usePathname();
+  const overlay = /^\/([a-z]{2})?\/?$/i.test(pathname ?? "");
+  const [atTop, setAtTop] = useState(true);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    if (!overlay) return;
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setAtTop(y < 8);
+      if (y > last + 4 && y > 120) setHidden(true);
+      else if (y < last - 4 || y < 120) setHidden(false);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [overlay]);
+
+  return { overlay, atTop: overlay && atTop, hidden: overlay && hidden };
+}
+
+/**
+ * The market strip (where we ship, free shipping or the atelier, change), then the
  * header: five links, the wordmark, and country/language, search, saved,
  * account and bag. On a phone the links move into the menu drawer.
  */
@@ -37,6 +77,8 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
   const [marketOpen, setMarketOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const chrome = useHomeChrome();
+  const tucked = chrome.hidden && !menuOpen && !searchOpen && !marketOpen;
 
   const main = [
     { href: "/collection", label: dict.nav.collection },
@@ -56,8 +98,7 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
   ];
 
   const currency = country ? marketFor(country).currency.toUpperCase() : null;
-  const marketLabel = [currency, localeShortLabels[locale]].filter(Boolean).join(" · ");
-  const included = marketView(country) === "global" ? dict.price.includedGlobal : dict.price.included;
+  const included = dict.market.strip[marketView(country)];
   const openMarket = () => {
     setMenuOpen(false);
     setMarketOpen(true);
@@ -72,13 +113,20 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
         {dict.common.skipToContent}
       </a>
 
-      {/* Where we ship, what's included, and the way to change it. */}
-      <div data-ground="dark" className="bg-espresso px-4 py-2 text-center text-small text-ivory">
+      <div className={chrome.overlay ? cn("fixed inset-x-0 top-0 z-40 transition-transform duration-500 ease-out", tucked && "-translate-y-full") : "contents"}>
+      {/* Where we ship, the offer for that country, and the way to change it. */}
+      <div
+        data-ground="dark"
+        className={cn(
+          "px-4 py-2 text-center text-small text-ivory",
+          chrome.overlay ? (chrome.atTop ? "bg-espresso/45 backdrop-blur-sm" : "hidden") : "bg-espresso",
+        )}
+      >
         {country ? (
           <>
             {dict.market.shipTo} <strong className="font-medium">{countryName(country, locale)}</strong>
             <span aria-hidden="true"> · </span>
-            <span className="lowercase first-letter:uppercase">{included}</span>
+            <span>{included}</span>
             <span aria-hidden="true"> · </span>
           </>
         ) : null}
@@ -87,7 +135,15 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
         </button>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur">
+      <header
+        className={cn(
+          "z-40 border-b transition-colors duration-500",
+          chrome.overlay ? "relative" : "sticky top-0",
+          chrome.atTop
+            ? "border-transparent bg-transparent text-ivory"
+            : "border-border/60 bg-background/95 backdrop-blur",
+        )}
+      >
         <div className="mx-auto grid h-16 max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center px-4 md:h-20 md:px-12">
           <div className="flex items-center">
             <nav aria-label={dict.common.menu} className="hidden items-center gap-6 text-small tracking-wide whitespace-nowrap lg:flex xl:gap-8">
@@ -171,14 +227,7 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
           <Logo label={dict.common.home} />
 
           <div className="flex items-center justify-end">
-            <button
-              type="button"
-              onClick={openMarket}
-              className="hidden min-h-11 px-2.5 text-small text-foreground/80 hover:text-foreground lg:inline-flex lg:items-center"
-            >
-              {marketLabel}
-              <span className="sr-only"> — {dict.market.sheetTitle}</span>
-            </button>
+            <LanguageMenu country={country} onCountry={openMarket} className="hidden lg:inline-flex" />
             <button type="button" onClick={() => setSearchOpen(true)} className={iconButton}>
               <Search aria-hidden="true" className="size-5" strokeWidth={1.5} />
               <span className="sr-only">{dict.nav.search}</span>
@@ -209,6 +258,7 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
           </div>
         </div>
       </header>
+      </div>
 
       <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} />
       <MarketSheet open={marketOpen} onOpenChange={setMarketOpen} country={country} />

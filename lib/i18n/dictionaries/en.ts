@@ -42,7 +42,7 @@ const en = {
       ],
       cta: "How it works",
     },
-    reviews: { eyebrow: "In their words", title: "From our customers" },
+    reviews: { eyebrow: "In their words", title: "From our customers", choose: "Choose a review", item: "Review {n} of {total}", prev: "Previous review", next: "Next review", pause: "Pause the reviews", play: "Play the reviews" },
     appointment: {
       eyebrow: "Appointments",
       title: "Not sure about measuring?",
@@ -55,8 +55,13 @@ const en = {
       eyebrow: "Made to order, by hand",
       title: "Quiet elegance,\ntailored for you.",
       shopCollection: "Discover the collection",
+      atelierEyebrow: "The Dubai atelier",
+      atelierLine: "Every abaya begins here, after you order it.",
     },
     collectionRow: {
+      wordStart: "The Rida",
+      wordEnd: "collection",
+      shots: ["Front", "The sleeve", "Back", "In motion"],
       eyebrow: "The Rida collection",
       title: "Four designs, made to measure.",
       cta: "View the collection",
@@ -303,6 +308,7 @@ const en = {
     no: "No",
   },
   market: {
+    strip: { uae: "Free shipping", libya: "Free global shipping", global: "Made to order in our Dubai atelier" },
     shipTo: "Shipping to",
     choose: "Choose your country",
     search: "Search countries",
@@ -931,6 +937,7 @@ const en = {
     },
   },
   footer: {
+    backToTop: "Back to top",
     shop: "Shop",
     help: "Help",
     house: "The House",

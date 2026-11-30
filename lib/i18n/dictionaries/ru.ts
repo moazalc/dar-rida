@@ -43,7 +43,7 @@ const ru: PartialDictionary = {
       ],
       cta: "Как это работает",
     },
-    reviews: { eyebrow: "Их словами", title: "От наших клиенток" },
+    reviews: { eyebrow: "Их словами", title: "От наших клиенток", choose: "Выбрать отзыв", item: "Отзыв {n} из {total}", prev: "Предыдущий отзыв", next: "Следующий отзыв", pause: "Остановить отзывы", play: "Продолжить отзывы" },
     appointment: {
       eyebrow: "Запись",
       title: "Сомневаетесь в мерках?",
@@ -56,8 +56,13 @@ const ru: PartialDictionary = {
       eyebrow: "На заказ, вручную",
       title: "Тихая элегантность,\nсшитая для вас.",
       shopCollection: "Смотреть коллекцию",
+      atelierEyebrow: "Ателье в Дубае",
+      atelierLine: "Каждая абайя начинается здесь, после вашего заказа.",
     },
     collectionRow: {
+      wordStart: "Коллекция",
+      wordEnd: "Rida",
+      shots: ["Спереди", "Рукав", "Сзади", "В движении"],
       eyebrow: "Коллекция Rida",
       title: "Четыре модели, сшитые по меркам.",
       cta: "Смотреть коллекцию",
@@ -304,6 +309,7 @@ const ru: PartialDictionary = {
     no: "Нет",
   },
   market: {
+    strip: { uae: "Бесплатная доставка", libya: "Бесплатная доставка по всему миру", global: "Шьём на заказ в нашем ателье в Дубае" },
     shipTo: "Доставка в",
     choose: "Выберите страну",
     search: "Поиск страны",
@@ -889,6 +895,7 @@ const ru: PartialDictionary = {
     },
   },
   footer: {
+    backToTop: "Наверх",
     shop: "Магазин",
     help: "Помощь",
     house: "О доме",

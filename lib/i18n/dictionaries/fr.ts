@@ -42,7 +42,7 @@ const fr: PartialDictionary = {
       ],
       cta: "Comment ça marche",
     },
-    reviews: { eyebrow: "Avec leurs mots", title: "Par nos clientes" },
+    reviews: { eyebrow: "Avec leurs mots", title: "Par nos clientes", choose: "Choisir un avis", item: "Avis {n} sur {total}", prev: "Avis précédent", next: "Avis suivant", pause: "Mettre les avis en pause", play: "Relancer les avis" },
     appointment: {
       eyebrow: "Rendez-vous",
       title: "Un doute sur vos mesures ?",
@@ -55,8 +55,13 @@ const fr: PartialDictionary = {
       eyebrow: "Fait sur commande, à la main",
       title: "Élégance discrète,\ntaillée pour vous.",
       shopCollection: "Découvrir la collection",
+      atelierEyebrow: "L’atelier de Dubaï",
+      atelierLine: "Chaque abaya commence ici, une fois commandée.",
     },
     collectionRow: {
+      wordStart: "La collection",
+      wordEnd: "Rida",
+      shots: ["De face", "La manche", "De dos", "En mouvement"],
       eyebrow: "La collection Rida",
       title: "Quatre modèles, faits sur mesure.",
       cta: "Voir la collection",
@@ -303,6 +308,7 @@ const fr: PartialDictionary = {
     no: "Non",
   },
   market: {
+    strip: { uae: "Livraison offerte", libya: "Livraison offerte dans le monde entier", global: "Fait sur commande dans notre atelier de Dubaï" },
     shipTo: "Livraison vers",
     choose: "Choisissez votre pays",
     search: "Rechercher un pays",
@@ -926,6 +932,7 @@ const fr: PartialDictionary = {
     },
   },
   footer: {
+    backToTop: "Haut de page",
     shop: "Boutique",
     help: "Aide",
     house: "La maison",

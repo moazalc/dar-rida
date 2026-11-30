@@ -68,7 +68,7 @@ export default async function RootLayout({
             <SavedProvider account={savedIds}>
             <UnitProvider key={unit.locked ? "cm-only" : "any-unit"} initial={unit.unit} locked={unit.locked}>
               <SiteHeader cartCount={cartCount} signedIn={Boolean(user)} country={country} countryChosen={chosen} whatsappUrl={house.whatsappUrl} />
-              <main id="main" className="flex-1">
+              <main id="main" tabIndex={-1} className="flex-1 outline-none">
                 {children}
               </main>
               <SiteFooter dict={dict} country={country} whatsappUrl={house.whatsappUrl} />
