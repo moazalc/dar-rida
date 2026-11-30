@@ -94,8 +94,11 @@ export function RidaShow({
   const of = String(total).padStart(2, "0");
 
   return (
-    <section
-      ref={root}
+    // GSAP pins the section and wraps it in a spacer React doesn't know about; this div is what
+    // React removes on leaving the page, so the spacer goes with it.
+    <div>
+      <section
+        ref={root}
       data-ground={dark ? "dark" : undefined}
       aria-labelledby={`show-${slug}`}
       className={cn("relative h-svh min-h-[560px] overflow-hidden", dark ? "bg-espresso text-ivory" : "bg-background text-foreground")}
@@ -161,6 +164,7 @@ export function RidaShow({
       <div aria-hidden="true" className={cn("absolute inset-x-4 bottom-6 h-px md:inset-x-10 xl:inset-x-18", dark ? "bg-ivory/15" : "bg-foreground/15")}>
         <div data-bar className={cn("h-full origin-left scale-x-0 rtl:origin-right", dark ? "bg-gold-soft" : "bg-gold")} />
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

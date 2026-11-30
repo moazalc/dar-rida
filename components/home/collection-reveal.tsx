@@ -115,7 +115,10 @@ export function CollectionReveal({ t }: { t: Copy }) {
   }, []);
 
   return (
-    <section ref={root} aria-labelledby="collection-reveal-title" className="relative h-svh min-h-[520px] overflow-hidden bg-background">
+    // GSAP pins the section and wraps it in a spacer React doesn't know about; this div is what
+    // React removes on leaving the page, so the spacer goes with it.
+    <div>
+      <section ref={root} aria-labelledby="collection-reveal-title" className="relative h-svh min-h-[520px] overflow-hidden bg-background">
       <div
         data-win
         aria-hidden="true"
@@ -162,6 +165,7 @@ export function CollectionReveal({ t }: { t: Copy }) {
           {t.title}
         </h2>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

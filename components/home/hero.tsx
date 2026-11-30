@@ -41,7 +41,10 @@ export function Hero({ t }: { t: Copy }) {
   }, []);
 
   return (
-    <section ref={root} data-hero className="relative h-svh min-h-[560px] w-full overflow-hidden bg-background">
+    // GSAP pins the section and wraps it in a spacer React doesn't know about; this div is what
+    // React removes on leaving the page, so the spacer goes with it.
+    <div>
+      <section ref={root} data-hero className="relative h-svh min-h-[560px] w-full overflow-hidden bg-background">
       <div data-frame className="absolute inset-0 overflow-hidden bg-espresso">
         <div data-video className="absolute inset-0">
           <HeroVideo className="absolute inset-0 opacity-80" />
@@ -69,6 +72,7 @@ export function Hero({ t }: { t: Copy }) {
         <p className="text-caption tracking-[0.28em] text-gold uppercase">{t.atelierEyebrow}</p>
         <p className="mx-auto mt-2 max-w-[34ch] font-heading text-[clamp(1.4rem,1rem+1vw,2.4rem)] leading-tight font-light text-balance">{t.atelierLine}</p>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
