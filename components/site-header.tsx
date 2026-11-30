@@ -12,6 +12,7 @@ import { SearchPanel } from "@/components/navigation/search-panel";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { localeLabels, localeShortLabels } from "@/lib/i18n/config";
+import { APPOINTMENTS_OPEN } from "@/lib/features";
 import { countryName, marketFor, marketView, type Country } from "@/lib/markets";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +43,7 @@ export function SiteHeader({ cartCount, signedIn, country, countryChosen, whatsa
     { href: "/how-it-works", label: dict.nav.howItWorks },
     { href: "/size-guide", label: dict.nav.sizeGuide },
     { href: "/fabrics", label: dict.nav.fabrics },
-    { href: "/appointments", label: dict.nav.appointments },
+    ...(APPOINTMENTS_OPEN ? [{ href: "/appointments", label: dict.nav.appointments }] : []),
   ];
   const l = dict.footer.links;
   const small = [

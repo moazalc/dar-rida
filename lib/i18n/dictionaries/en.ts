@@ -688,7 +688,7 @@ const en = {
       title: "Giving an abaya",
       intro: "A piece made for her alone. Here is how a gift works.",
       sections: [
-        { title: "Her measurements", body: ["An abaya is cut to the wearer, so you need her measurements. If you do not have them, she can book an appointment, or you can ask us how to go about it."] },
+        { title: "Her measurements", body: ["An abaya is cut to the wearer, so you need her measurements. If you do not have them, ask us how to go about it."] },
         { title: "Marking it as a gift", body: ["At checkout, tick “This is a gift” and add a note for the card. We leave the prices out of the box."] },
         { title: "Where it can go", body: ["A gift is delivered to her address in the country you are shopping in. To send to another country, choose that country first."] },
       ],

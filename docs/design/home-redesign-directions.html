@@ -1,0 +1,579 @@
+<title>Dar Rida Redesign Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400;500&display=swap">
+<style>
+/* Layout: one long scroll that behaves like the site would, alternating ivory and espresso rooms; each idea is a live stage with a short note beside it. */
+:root {
+  --ivory: #f7f2e9;
+  --linen: #e6dccb;
+  --espresso: #1a1715;
+  --charcoal: #24211f;
+  --taupe: #6b645c;
+  --gold: #9a7f57;
+  --gold-soft: #dcc69d;
+  --line: rgb(36 33 31 / 0.16);
+  --line-dark: rgb(247 242 233 / 0.16);
+  --display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --body: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--ivory); color: var(--charcoal); font-family: var(--body); font-weight: 300; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: 74rem; margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 300; line-height: 1.02; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.8rem, 7vw, 6rem); }
+h2 { font-size: clamp(2.1rem, 4.6vw, 3.6rem); }
+h3 { font-size: 1.6rem; }
+p { margin: 0; max-width: 62ch; }
+a { color: inherit; text-underline-offset: 3px; }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); font-weight: 400; }
+.dark { background: var(--espresso); color: var(--ivory); }
+.dark .eyebrow { color: var(--gold-soft); }
+.muted { color: var(--taupe); }
+.dark .muted { color: rgb(247 242 233 / 0.68); }
+
+/* Placeholder frames: stand-ins for the photos and films we still need. */
+.ph { position: relative; overflow: hidden; background:
+  radial-gradient(120% 80% at 30% 20%, rgb(220 198 157 / 0.22), transparent 60%),
+  repeating-linear-gradient(135deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 9px),
+  linear-gradient(160deg, #2b2622, #14110f); color: var(--ivory); }
+.ph.light { background:
+  radial-gradient(120% 80% at 70% 20%, rgb(255 255 255 / 0.6), transparent 60%),
+  repeating-linear-gradient(135deg, rgb(36 33 31 / 0.035) 0 2px, transparent 2px 9px),
+  linear-gradient(160deg, #e9e0d0, #d8cbb5); color: var(--charcoal); }
+.ph .tag { position: absolute; left: 12px; bottom: 12px; right: 12px; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.5; opacity: 0.85; }
+.ph .tag b { display: block; font-weight: 500; color: var(--gold-soft); }
+.ph.light .tag b { color: var(--gold); }
+.ph .glyph { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-style: italic; font-size: clamp(1.4rem, 3vw, 2.2rem); opacity: 0.35; }
+
+/* Intro */
+.intro { padding-block: 4.5rem 3.5rem; }
+.intro .inner { display: grid; gap: 1.6rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.legend i { width: 28px; height: 18px; display: inline-block; }
+
+/* Proposed order */
+.order { padding-block: 3.5rem; border-top: 1px solid var(--line); }
+.order ol { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 0; counter-reset: s; }
+.order li { counter-increment: s; display: grid; grid-template-columns: 3.2rem 1fr minmax(0, 18rem); gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); align-items: baseline; }
+.order li::before { content: counter(s, upper-roman); font-family: var(--display); font-size: 1.3rem; color: var(--gold); }
+.order li strong { font-weight: 400; }
+.order li em { font-style: normal; font-size: 0.8rem; color: var(--taupe); }
+.order a { font-size: 0.8rem; }
+@media (max-width: 640px) { .order li { grid-template-columns: 2.4rem 1fr; } .order li em { grid-column: 2; } }
+
+/* Demo frame header */
+.demo-head { padding-block: 4.5rem 2rem; display: grid; gap: 0.9rem; }
+.demo-head .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; font-size: 0.78rem; letter-spacing: 0.06em; }
+.demo-head .meta b { font-weight: 500; }
+
+/* A. Film to frame */
+.film-sec { height: 260vh; position: relative; }
+.film-stick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
+.film-box { position: absolute; inset: 0; clip-path: inset(0% 0% 0% 0% round 0px); will-change: clip-path; }
+.film-box .ph { position: absolute; inset: 0; }
+.film-copy { position: relative; z-index: 2; text-align: center; display: grid; gap: 1rem; justify-items: center; padding-inline: 16px; }
+.film-copy h2 { color: var(--ivory); font-size: clamp(2.4rem, 6vw, 5rem); }
+.film-cta { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 3.2rem; padding: 0 1.8rem; border-radius: 999px; background: var(--ivory); color: var(--espresso); font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; text-decoration: none; }
+.film-after { position: absolute; z-index: 1; inset: auto 0 9vh; text-align: center; opacity: 0; }
+
+/* B. Manifesto ink */
+.manifesto { padding-block: 7rem; }
+.ink { font-family: var(--display); font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: 1.14; max-width: 22ch; margin-inline: auto; text-align: center; }
+.ink .w { color: rgb(36 33 31 / 0.16); transition: color .2s; }
+.ink .w.on { color: var(--charcoal); }
+.ink .w.gold.on { color: var(--gold); font-style: italic; }
+
+/* C. Horizontal collection */
+.rail-sec { position: relative; overflow: hidden; }
+.rail-pin { height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 2rem; }
+.rail-top { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.track { display: flex; gap: 2.2vw; padding-left: max(16px, 6vw); will-change: transform; }
+.look { flex: 0 0 auto; width: clamp(15rem, 28vw, 24rem); display: grid; gap: 0.8rem; }
+.look .ph { aspect-ratio: 4 / 5.4; }
+.look .row { display: flex; justify-content: space-between; font-size: 0.85rem; }
+.look .row span:first-child { font-family: var(--display); font-size: 1.4rem; }
+.look.text { width: clamp(15rem, 30vw, 26rem); align-self: center; }
+.progress { height: 1px; background: var(--line-dark); margin-inline: max(16px, 6vw); position: relative; }
+.progress i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold-soft); }
+
+/* D. Making — stacked cards */
+.stack-sec { padding-block: 2rem 6rem; }
+.card { position: sticky; top: 8vh; height: 78vh; min-height: 30rem; margin-bottom: 6vh; border-radius: 4px; overflow: hidden; display: grid; grid-template-columns: 1.25fr 1fr; background: var(--espresso); color: var(--ivory); transform-origin: 50% 0; }
+.card .ph { height: 100%; }
+.card .txt { padding: clamp(1.5rem, 4vw, 3.5rem); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.card .num { font-family: var(--display); font-size: clamp(4rem, 10vw, 8rem); line-height: 0.8; color: var(--gold-soft); }
+@media (max-width: 760px) { .card { grid-template-columns: 1fr; grid-template-rows: 1.2fr auto; } }
+
+/* E. Six measurements tape */
+.tape-sec { height: 220vh; position: relative; }
+.tape-stick { position: sticky; top: 0; height: 100vh; display: grid; align-content: center; gap: 2.5rem; overflow: hidden; }
+.tape { position: relative; height: 90px; }
+.tape svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tape-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem; }
+.tl { border-top: 1px solid var(--gold); padding-top: 0.7rem; opacity: 0.18; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.tl.on { opacity: 1; transform: none; }
+.tl b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.tl span { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
+@media (max-width: 640px) { .tape-labels { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.4rem; } }
+
+/* F. Fabric loupe */
+.loupe-sec { padding-block: 2rem 6rem; }
+.loupe-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; }
+.swatch { position: relative; aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; cursor: none; touch-action: none;
+  background: repeating-linear-gradient(90deg, #1d1916 0 3px, #26201c 3px 4px), #1d1916; }
+.swatch::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 50% at 40% 30%, rgb(255 255 255 / 0.08), transparent 70%); }
+.swatch .tag { position: absolute; left: 12px; bottom: 12px; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ivory); opacity: 0.8; z-index: 2; }
+.lens { position: absolute; width: 180px; height: 180px; border-radius: 50%; border: 1px solid var(--gold-soft); pointer-events: none; transform: translate(-50%, -50%); left: 60%; top: 45%; z-index: 3;
+  background: repeating-linear-gradient(90deg, #1d1916 0 9px, #3a312a 9px 12px), repeating-linear-gradient(0deg, transparent 0 9px, rgb(220 198 157 / 0.12) 9px 11px), #1d1916;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.5); display: grid; place-items: end center; padding-bottom: 18px; }
+.lens span { font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-soft); }
+.facts { display: grid; gap: 1rem; }
+.facts div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 0.6rem; font-size: 0.9rem; }
+.facts div span:last-child { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .loupe-grid { grid-template-columns: 1fr; } }
+
+/* G. Size guide figure */
+.fig-sec { padding-block: 2rem 6rem; }
+.fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.figure { position: relative; aspect-ratio: 3 / 4.4; max-height: 76vh; margin-inline: auto; width: 100%; }
+.figure svg { width: 100%; height: 100%; }
+.hot { cursor: pointer; }
+.hot circle { fill: var(--ivory); stroke: var(--gold); stroke-width: 1.5; transition: r .2s; }
+.hot.on circle, .hot:hover circle, .hot:focus circle { fill: var(--gold); }
+.hot:focus { outline: none; }
+.hot:focus-visible circle { stroke: var(--charcoal); stroke-width: 2.5; }
+.mline { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; transition: opacity .3s; }
+.mline.on { opacity: 1; }
+.howto { min-height: 14rem; display: grid; gap: 0.9rem; align-content: start; }
+.howto .ph { aspect-ratio: 16 / 9; border-radius: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips button { font: inherit; font-size: 0.8rem; border: 1px solid var(--line); background: transparent; color: var(--charcoal); padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--charcoal); color: var(--ivory); border-color: var(--charcoal); }
+.chips button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 760px) { .fig-grid { grid-template-columns: 1fr; } .figure { max-height: 60vh; } }
+
+/* H. How it works — pinned steps */
+.steps-sec { height: 320vh; position: relative; }
+.steps-stick { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem; align-items: center; }
+.step-count { font-family: var(--display); font-size: clamp(7rem, 18vw, 15rem); line-height: 0.8; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+.step-list { display: grid; gap: 1.2rem; }
+.step { opacity: 0.25; transition: opacity .4s; border-top: 1px solid var(--line-dark); padding-top: 1rem; }
+.step.on { opacity: 1; }
+.step h3 { font-size: 1.8rem; }
+.step-media { aspect-ratio: 16 / 10; border-radius: 3px; margin-top: 1.2rem; }
+@media (max-width: 760px) { .steps-stick { grid-template-columns: 1fr; gap: 1rem; align-content: center; } .step-count { font-size: 6rem; } }
+
+/* References + shot list */
+.refs { padding-block: 5rem; }
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 2rem; }
+.ref { background: var(--ivory); padding: 1.3rem; display: grid; gap: 0.5rem; align-content: start; }
+.ref h3 { font-size: 1.35rem; }
+.ref p { font-size: 0.88rem; color: var(--taupe); }
+.ref a { font-size: 0.78rem; letter-spacing: 0.08em; }
+.shots { padding-block: 5rem; }
+.tbl { overflow-x: auto; margin-top: 2rem; }
+table { border-collapse: collapse; width: 100%; min-width: 44rem; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.75rem 0.9rem 0.75rem 0; border-top: 1px solid var(--line-dark); vertical-align: top; }
+th { font-weight: 400; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-soft); }
+td:first-child { font-family: var(--display); font-size: 1.15rem; white-space: nowrap; }
+.decide { padding-block: 5rem 6rem; }
+.decide ul { margin: 1.5rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.7rem; max-width: 62ch; }
+.note-box { border-left: 2px solid var(--gold); padding-left: 1rem; font-size: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .film-sec, .tape-sec, .steps-sec { height: auto; }
+  .film-stick, .tape-stick, .steps-stick { position: relative; height: auto; min-height: 80vh; padding-block: 4rem; }
+  .tl, .step { opacity: 1; transform: none; }
+  .ink .w { color: var(--charcoal); }
+}
+</style>
+
+<section class="wrap intro">
+  <div class="inner">
+    <p class="eyebrow">Dar Rida · home and page redesign · directions for review</p>
+    <h1>Eight ideas to scroll through, before we build any of them.</h1>
+    <p class="muted">Each idea below is running, not a screenshot. Scroll slowly and watch what moves. The dark boxes are placeholders: each one says what photo or film we would need from you to make it real. Pick the ones you like, cross out the rest, and we build from there.</p>
+    <div class="legend">
+      <span><i class="ph"></i> Photo or film still needed (dark set)</span>
+      <span><i class="ph light"></i> Photo needed (light, studio)</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap order">
+  <div class="inner">
+    <p class="eyebrow">Proposed home page, top to bottom</p>
+    <h2>One story: the cloth, the cut, the collection, your numbers.</h2>
+    <ol>
+      <li><strong>The atelier film, with “Discover the collection”</strong><em>Built today</em></li>
+      <li><strong>The film shrinks into a framed window as you scroll</strong><a href="#a">Idea A</a></li>
+      <li><strong>A short manifesto that inks in, word by word</strong><a href="#b">Idea B</a></li>
+      <li><strong>The four Rida designs, sliding sideways while the page is held</strong><a href="#c">Idea C</a></li>
+      <li><strong>The making: cloth, cut, detail, stacked like pages</strong><a href="#d">Idea D</a></li>
+      <li><strong>Your six measurements, drawn along a tape</strong><a href="#e">Idea E</a></li>
+      <li><strong>Reviews, once there are some approved</strong><em>Already built</em></li>
+    </ol>
+  </div>
+</section>
+
+<!-- A -->
+<section class="wrap" id="a">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea A · home, right after the hero</p>
+    <h2>The film becomes a framed window</h2>
+    <p class="muted">As she scrolls, the full-screen film closes in to a window with ivory around it, and a line settles underneath. It turns the hero into the first page of a book instead of a banner. Used by Cartier and Max Mara campaign sites.</p>
+    <div class="meta"><span><b>Motion:</b> GSAP ScrollTrigger, scrubbed to scroll</span><span><b>Media:</b> the atelier film we already have</span></div>
+  </div>
+</section>
+<section class="film-sec">
+  <div class="film-stick">
+    <div class="film-box" id="filmBox">
+      <div class="ph"><div class="glyph">the atelier film</div><div class="tag"><b>Have it</b>The cut we made today, playing here</div></div>
+    </div>
+    <div class="film-copy" id="filmCopy">
+      <p class="eyebrow" style="color:var(--gold-soft)">Made to order, by hand</p>
+      <h2>Quiet elegance,<br>tailored for you.</h2>
+      <a class="film-cta" href="#c">Discover the collection →</a>
+    </div>
+    <div class="film-after" id="filmAfter">
+      <p class="eyebrow">Dubai atelier</p>
+      <p style="font-family:var(--display);font-size:clamp(1.4rem,2.6vw,2rem);margin:0.4rem auto 0;max-width:30ch">Every abaya begins here, after you order it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- B -->
+<section class="wrap" id="b">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea B · home</p>
+    <h2>A manifesto that inks in</h2>
+    <p class="muted">Grey words turn dark as they scroll past, and the words that matter turn gold. No photos needed, so this one can ship first.</p>
+  </div>
+</section>
+<section class="wrap manifesto">
+  <p class="ink" id="ink">Nothing here is cut before you order. Your <span class="gold">six measurements</span> become your own pattern, the cloth is chosen for how it <span class="gold">falls</span>, and every crystal is set by <span class="gold">hand</span> in Dubai.</p>
+</section>
+
+<!-- C -->
+<section class="wrap" id="c">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea C · home, and the top of the collection page</p>
+    <h2>The collection slides sideways</h2>
+    <p class="muted">The page holds still and the four designs travel past, with a thin gold line showing how far along she is. It gives four pieces the weight of a runway. Shoot each one full length, same light, same wall, so they read as a set.</p>
+    <div class="meta"><span><b>Motion:</b> pinned section, scroll moves the track</span><span><b>Phone:</b> becomes a swipe carousel</span></div>
+  </div>
+</section>
+<section class="rail-sec dark" id="rail">
+  <div class="rail-pin">
+    <div class="wrap"><div class="inner rail-top">
+      <div><p class="eyebrow">The Rida collection</p><h2>Four designs, made to measure.</h2></div>
+      <p class="muted" style="max-width:28ch">Hover a look and the still turns into a three-second loop of the sleeve moving.</p>
+    </div></div>
+    <div class="track" id="track">
+      <div class="look"><div class="ph"><div class="glyph">Rida 01</div><div class="tag"><b>Shoot</b>Full length, walking toward camera, crystals catching light at the sleeve</div></div><div class="row"><span>Rida 01</span><span>A-line</span></div></div>
+      <div class="look"><div class="ph"><div class="glyph">Rida 02</div><div class="tag"><b>Shoot</b>Full length, arms slightly out so both crystal lines show</div></div><div class="row"><span>Rida 02</span><span>Straight</span></div></div>
+      <div class="look"><div class="ph"><div class="glyph">Rida 03</div><div class="tag"><b>Shoot</b>Full length, three-quarter turn</div></div><div class="row"><span>Rida 03</span><span>Abaya</span></div></div>
+      <div class="look"><div class="ph"><div class="glyph">Rida 04</div><div class="tag"><b>Shoot</b>Bisht, turning so the pleats open</div></div><div class="row"><span>Rida 04</span><span>Bisht</span></div></div>
+      <div class="look text"><p class="eyebrow">Every piece</p><p style="font-family:var(--display);font-size:2rem;line-height:1.15;margin-top:0.8rem">Cut to her six numbers. Ships in two weeks.</p><a class="film-cta" style="margin-top:1.5rem" href="#e">View the collection →</a></div>
+    </div>
+    <div class="progress"><i id="railBar"></i></div>
+  </div>
+</section>
+
+<!-- D -->
+<section class="wrap" id="d">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea D · home, replacing the current making section</p>
+    <h2>The making, stacked like pages</h2>
+    <p class="muted">Each chapter is a full card that slides up over the last one, which shrinks slightly behind it. Three real stages, so the numerals are earned. Each card wants a short silent loop from the film, or a still from a new detail shoot.</p>
+  </div>
+</section>
+<section class="wrap stack-sec">
+  <div class="inner" id="stack">
+    <article class="card"><div class="ph"><div class="glyph">the cloth</div><div class="tag"><b>Shoot</b>Macro: a length of black crepe falling off the table edge, side light</div></div><div class="txt"><span class="num">I</span><div><h3>The cloth</h3><p class="muted" style="margin-top:0.6rem">Each piece starts as a length of fabric chosen for how it falls, not how it photographs.</p></div></div></article>
+    <article class="card"><div class="ph"><div class="glyph">the cut</div><div class="tag"><b>Have it</b>Scissors through chalk line, from the film (6–12s)</div></div><div class="txt"><span class="num">II</span><div><h3>The cut</h3><p class="muted" style="margin-top:0.6rem">Your six measurements become your own pattern. Nothing is cut from a standard size.</p></div></div></article>
+    <article class="card"><div class="ph"><div class="glyph">the detail</div><div class="tag"><b>Have it</b>Crystals set one by one, from the film (31–36s)</div></div><div class="txt"><span class="num">III</span><div><h3>The detail</h3><p class="muted" style="margin-top:0.6rem">Seams finished by hand, a closure that disappears, crystals set one by one where the light finds them.</p></div></div></article>
+  </div>
+</section>
+
+<!-- E -->
+<section class="wrap" id="e">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea E · home, and the top of the size guide</p>
+    <h2>Six measurements, drawn along a tape</h2>
+    <p class="muted">A tape measure draws itself across the screen and each of the six numbers lands as she scrolls. It says “made to measure” without a sentence. The figures shown are an example customer.</p>
+  </div>
+</section>
+<section class="tape-sec dark">
+  <div class="tape-stick wrap">
+    <div class="inner" style="width:100%">
+      <p class="eyebrow">An example order</p>
+      <h2 style="margin-top:0.6rem">Her numbers, not a size.</h2>
+    </div>
+    <div class="inner tape" style="width:100%"><svg viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="45" x2="1000" y2="45" stroke="rgb(247 242 233 / 0.15)" stroke-width="1" fill="none"/>
+      <path id="tapePath" d="M0 45 H1000" stroke="#dcc69d" stroke-width="2" fill="none"/>
+      <g id="ticks" stroke="#dcc69d" stroke-width="1" fill="none"></g>
+    </svg></div>
+    <div class="inner tape-labels" style="width:100%" id="tapeLabels">
+      <div class="tl"><b>142</b><span>Length · cm</span></div>
+      <div class="tl"><b>39</b><span>Shoulder · cm</span></div>
+      <div class="tl"><b>92</b><span>Bust · cm</span></div>
+      <div class="tl"><b>74</b><span>Waist · cm</span></div>
+      <div class="tl"><b>60</b><span>Sleeve · cm</span></div>
+      <div class="tl"><b>100</b><span>Hips · cm</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- F -->
+<section class="wrap" id="f">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea F · fabrics page</p>
+    <h2>A loupe over the cloth</h2>
+    <p class="muted">Each fabric gets one huge macro photo, and a magnifier follows the cursor (or her finger) to show the weave up close. The real version swaps in a second, sharper photo inside the lens. Next to it, the facts in plain numbers.</p>
+  </div>
+</section>
+<section class="wrap loupe-sec">
+  <div class="inner loupe-grid">
+    <div class="swatch" id="swatch"><div class="lens" id="lens"><span>Weave × 4</span></div><div class="tag">Shoot: flat macro of each fabric, plus a 4× close-up</div></div>
+    <div class="facts">
+      <p class="eyebrow">Fabric · example</p>
+      <h3>Nida crepe</h3>
+      <p class="muted">Matte, heavy enough to fall straight, cool in the heat.</p>
+      <div><span>Weight</span><span>210 g/m²</span></div>
+      <div><span>Drape</span><span>Fluid</span></div>
+      <div><span>Sheen</span><span>Matte</span></div>
+      <div><span>Origin</span><span>Japan</span></div>
+      <p class="muted" style="font-size:0.78rem">Example figures. We will need the real ones for each fabric.</p>
+    </div>
+  </div>
+</section>
+
+<!-- G -->
+<section class="wrap" id="g">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea G · size guide</p>
+    <h2>Tap the body, see how to measure it</h2>
+    <p class="muted">A line drawing of a figure in an abaya with six points. Tap one and the line for that measurement draws in, with a short clip of the tape on a real person beside it. Replaces a long list of instructions.</p>
+  </div>
+</section>
+<section class="wrap fig-sec">
+  <div class="inner fig-grid">
+    <div class="figure">
+      <svg viewBox="0 0 300 440" role="group" aria-label="Measurement points">
+        <path d="M150 30 a22 22 0 1 1 0.1 0 Z" fill="none" stroke="#24211f" stroke-width="1.2"/>
+        <path d="M120 80 Q150 72 180 80 L214 96 L236 230 L222 234 L196 128 L210 410 L90 410 L104 128 L78 234 L64 230 L86 96 Z" fill="#efe7da" stroke="#24211f" stroke-width="1.2"/>
+        <line class="mline" data-m="length" x1="250" y1="82" x2="250" y2="410"/>
+        <line class="mline" data-m="shoulder" x1="86" y1="90" x2="214" y2="90"/>
+        <line class="mline" data-m="bust" x1="96" y1="140" x2="204" y2="140"/>
+        <line class="mline" data-m="waist" x1="100" y1="190" x2="200" y2="190"/>
+        <line class="mline" data-m="sleeve" x1="214" y1="96" x2="234" y2="228"/>
+        <line class="mline" data-m="hips" x1="96" y1="240" x2="204" y2="240"/>
+        <g class="hot" data-m="length" tabindex="0" role="button" aria-label="Length"><circle cx="250" cy="82" r="7"/></g>
+        <g class="hot" data-m="shoulder" tabindex="0" role="button" aria-label="Shoulder width"><circle cx="150" cy="90" r="7"/></g>
+        <g class="hot" data-m="bust" tabindex="0" role="button" aria-label="Bust"><circle cx="150" cy="140" r="7"/></g>
+        <g class="hot" data-m="waist" tabindex="0" role="button" aria-label="Waist"><circle cx="150" cy="190" r="7"/></g>
+        <g class="hot" data-m="sleeve" tabindex="0" role="button" aria-label="Sleeve length"><circle cx="226" cy="165" r="7"/></g>
+        <g class="hot" data-m="hips" tabindex="0" role="button" aria-label="Hips"><circle cx="150" cy="240" r="7"/></g>
+      </svg>
+    </div>
+    <div class="howto">
+      <div class="chips" id="chips"></div>
+      <h3 id="howTitle">Length</h3>
+      <p class="muted" id="howBody">From the top of the shoulder to the floor, without shoes.</p>
+      <div class="ph light"><div class="glyph" id="howGlyph">length</div><div class="tag"><b>Film</b><span id="howShot">5s loop: tape falling from shoulder to floor, on a real person</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- H -->
+<section class="wrap" id="h">
+  <div class="inner demo-head">
+    <p class="eyebrow">Idea H · how it works</p>
+    <h2>One big numeral, four steps</h2>
+    <p class="muted">The page holds while a large numeral counts up and each step lights in turn. It is a real sequence, so numbering it is honest. Each step can carry a small looping clip.</p>
+  </div>
+</section>
+<section class="steps-sec dark">
+  <div class="steps-stick wrap">
+    <div class="step-count" id="stepCount" aria-hidden="true">1</div>
+    <div class="step-list" id="stepList">
+      <div class="step"><h3>Choose a design</h3><p class="muted">Four pieces, and the sleeve, cloth and length that are yours to pick.</p></div>
+      <div class="step"><h3>Send your six numbers</h3><p class="muted">Measured at home with our guide. Saved to your account for next time.</p></div>
+      <div class="step"><h3>We cut and sew it</h3><p class="muted">In the Dubai atelier, after you order. About two weeks.</p></div>
+      <div class="step"><h3>It arrives</h3><p class="muted">Shipping, duties and taxes are already in the price.</p></div>
+      <div class="ph step-media"><div class="glyph">step loop</div><div class="tag"><b>Shoot</b>One 4s silent loop per step: browsing, tape, sewing, the box opening</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap refs">
+  <div class="inner">
+    <p class="eyebrow">Where these ideas come from</p>
+    <h2>References worth opening</h2>
+    <p class="muted" style="margin-top:0.8rem">Found through Awwwards and Codrops. I have not clicked through every one of them; open them on a laptop, they are built for it.</p>
+    <div class="ref-grid">
+      <div class="ref"><h3>Awwwards · Luxury</h3><p>The running list of award-winning luxury sites. 2026 Sites of the Day include Max Mara “Jacket Circle” and Cartier Watches &amp; Wonders 2026.</p><a href="https://www.awwwards.com/websites/luxury/" target="_blank" rel="noopener">awwwards.com/websites/luxury →</a></div>
+      <div class="ref"><h3>The fabulous world of Dior</h3><p>Scroll-led storytelling for a fashion house. Closest in spirit to Ideas A and D.</p><a href="https://www.awwwards.com/inspiration/scroll-the-fabulous-world-of-dior-1" target="_blank" rel="noopener">awwwards.com inspiration →</a></div>
+      <div class="ref"><h3>Maison of all victories</h3><p>A full-screen luxury experience. Useful for pacing: how long to hold a frame before moving on.</p><a href="https://www.awwwards.com/inspiration/full-experience-the-maison-of-all-victories" target="_blank" rel="noopener">awwwards.com inspiration →</a></div>
+      <div class="ref"><h3>Pierre Couture</h3><p>A couture house site on Awwwards. Look at how little copy it uses.</p><a href="https://www.awwwards.com/inspiration/projects-https-pierre-couture-com" target="_blank" rel="noopener">awwwards.com inspiration →</a></div>
+      <div class="ref"><h3>JP EDIT</h3><p>A Milan fashion workshop: oversized type, editorial layouts, GSAP motion. Closest to our atelier story.</p><a href="https://webflow.com/made-in-webflow/website/jp-edit" target="_blank" rel="noopener">webflow.com showcase →</a></div>
+      <div class="ref"><h3>Horizontal layouts</h3><p>The Awwwards collection behind Idea C, with the caution that sideways scrolling must stay short.</p><a href="https://www.awwwards.com/awwwards_collections/collections/horizontal-layout-websites/" target="_blank" rel="noopener">awwwards.com collection →</a></div>
+      <div class="ref"><h3>MERSI, between print and digital</h3><p>Codrops write-up of a site that feels like a printed book. Good for the type and margins.</p><a href="https://tympanus.net/codrops/2026/07/27/between-print-and-digital-the-making-of-mersis-website/" target="_blank" rel="noopener">tympanus.net/codrops →</a></div>
+      <div class="ref"><h3>Bloom case study</h3><p>The usual award stack, explained: GSAP for motion, Lenis for smooth scrolling, page transitions.</p><a href="https://www.awwwards.com/case-study-bloom.html" target="_blank" rel="noopener">awwwards.com case study →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap shots dark">
+  <div class="inner">
+    <p class="eyebrow">What we would need from you</p>
+    <h2>Shot list</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>For</th><th>Photo or film</th><th>Format</th><th>Have it?</th></tr></thead>
+      <tbody>
+        <tr><td>Collection (C)</td><td>Each of the four designs on a model, full length, same wall and light. One still and one 3s loop of the sleeve moving.</td><td>Portrait 4:5, loop 1080×1350</td><td>No</td></tr>
+        <tr><td>Making (D)</td><td>Cloth falling off the table edge, side light. Cut and detail come from the atelier film.</td><td>Landscape, 5s loop</td><td>2 of 3</td></tr>
+        <tr><td>Fabrics (F)</td><td>Each fabric flat, top-down, soft light; plus a 4× macro of the weave. Weight, drape, sheen, origin.</td><td>Square, 3000 px</td><td>No</td></tr>
+        <tr><td>Size guide (G)</td><td>Six short clips of a tape on a real person, one per measurement, plain background.</td><td>16:9, 5s each</td><td>No</td></tr>
+        <tr><td>How it works (H)</td><td>Four 4s loops: browsing on a phone, tape at home, sewing, the box opening.</td><td>16:10</td><td>Sewing only</td></tr>
+        <tr><td>Hero</td><td>The atelier film.</td><td>16:9 and 9:16</td><td>Yes, done</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="wrap decide">
+  <div class="inner">
+    <p class="eyebrow">To decide</p>
+    <h2>What I need from you</h2>
+    <ul>
+      <li>Which of A to H you want on the home page, and which on the other pages.</li>
+      <li>Whether a shoot for the collection is planned. Idea C only works with real photos of the four pieces.</li>
+      <li>Real figures for each fabric (weight, origin) for Idea F.</li>
+    </ul>
+    <p class="note-box" style="margin-top:2rem">Every idea here keeps working for visitors who turn off motion in their phone settings: the page shows the finished state instead of animating.</p>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Ink words (B)
+  var ink = document.getElementById("ink");
+  var html = "";
+  ink.childNodes.forEach(function (n) {
+    if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(function (t) { html += /\S/.test(t) ? '<span class="w">' + t + "</span>" : t; });
+    else html += '<span class="w gold">' + n.textContent + "</span>";
+  });
+  ink.innerHTML = html;
+  var words = ink.querySelectorAll(".w");
+
+  // Tape ticks (E)
+  var ticks = document.getElementById("ticks"), d = "";
+  for (var i = 0; i <= 100; i++) { var x = i * 10, h = i % 10 === 0 ? 22 : i % 5 === 0 ? 14 : 8; d += "M" + x + " 45 V" + (45 - h) + " "; }
+  ticks.innerHTML = '<path d="' + d + '"/>';
+  var labels = document.querySelectorAll("#tapeLabels .tl");
+
+  // Size figure (G)
+  var M = {
+    length: ["Length", "From the top of the shoulder to the floor, without shoes.", "5s loop: tape falling from shoulder to floor"],
+    shoulder: ["Shoulder width", "Across the back, from one shoulder point to the other.", "5s loop: tape across the back, shoulder to shoulder"],
+    bust: ["Bust", "Around the fullest part of the bust, tape level all the way round.", "5s loop: tape around the bust, seen from the side"],
+    waist: ["Waist", "Around the narrowest part, usually just above the navel.", "5s loop: tape at the natural waist"],
+    sleeve: ["Sleeve length", "From the shoulder point down to the wrist bone, arm relaxed.", "5s loop: tape from shoulder to wrist"],
+    hips: ["Hips", "Around the fullest part of the hips, feet together.", "5s loop: tape around the hips"]
+  };
+  var chips = document.getElementById("chips");
+  Object.keys(M).forEach(function (k) {
+    var b = document.createElement("button"); b.type = "button"; b.id = "chip-" + k; b.textContent = M[k][0]; b.dataset.m = k;
+    b.addEventListener("click", function () { pick(k); }); chips.appendChild(b);
+  });
+  function pick(k) {
+    document.querySelectorAll(".mline").forEach(function (l) { l.classList.toggle("on", l.dataset.m === k); });
+    document.querySelectorAll(".hot").forEach(function (h) { h.classList.toggle("on", h.dataset.m === k); });
+    chips.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === k)); });
+    document.getElementById("howTitle").textContent = M[k][0];
+    document.getElementById("howBody").textContent = M[k][1];
+    document.getElementById("howShot").textContent = M[k][2] + ", on a real person";
+    document.getElementById("howGlyph").textContent = M[k][0].toLowerCase();
+  }
+  document.querySelectorAll(".hot").forEach(function (h) {
+    h.addEventListener("click", function () { pick(h.dataset.m); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(h.dataset.m); } });
+  });
+  pick("length");
+
+  // Loupe (F)
+  var sw = document.getElementById("swatch"), lens = document.getElementById("lens");
+  function moveLens(e) { var r = sw.getBoundingClientRect(); lens.style.left = (e.clientX - r.left) + "px"; lens.style.top = (e.clientY - r.top) + "px"; }
+  sw.addEventListener("pointermove", moveLens);
+  sw.addEventListener("pointerdown", moveLens);
+
+  var steps = document.querySelectorAll("#stepList .step"), count = document.getElementById("stepCount");
+
+  if (reduce || !window.gsap || !window.ScrollTrigger) {
+    labels.forEach(function (l) { l.classList.add("on"); });
+    steps.forEach(function (s) { s.classList.add("on"); });
+    words.forEach(function (w) { w.classList.add("on"); });
+    document.getElementById("filmAfter").style.opacity = 1;
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  // A: film closes into a window
+  gsap.timeline({ scrollTrigger: { trigger: ".film-sec", start: "top top", end: "bottom bottom", scrub: 0.6 } })
+    .to("#filmBox", { clipPath: "inset(14% 18% 24% 18% round 6px)", ease: "none" }, 0)
+    .to("#filmCopy", { opacity: 0, y: -40, ease: "none", duration: 0.4 }, 0)
+    .to("#filmAfter", { opacity: 1, ease: "none", duration: 0.3 }, 0.6);
+  document.querySelector(".film-sec").style.background = "var(--ivory)";
+
+  // B: ink
+  ScrollTrigger.create({ trigger: "#ink", start: "top 80%", end: "bottom 45%", scrub: true,
+    onUpdate: function (s) { var n = Math.round(s.progress * words.length); words.forEach(function (w, i) { w.classList.toggle("on", i < n); }); } });
+
+  // C: horizontal rail (desktop and tablet; phones swipe)
+  ScrollTrigger.matchMedia({
+    "(min-width: 761px)": function () {
+      var track = document.getElementById("track");
+      var dist = function () { return Math.max(0, track.scrollWidth - window.innerWidth + 64); };
+      gsap.to(track, { x: function () { return -dist(); }, ease: "none",
+        scrollTrigger: { trigger: "#rail", start: "top top", end: function () { return "+=" + dist(); }, pin: true, scrub: 0.6, invalidateOnRefresh: true,
+          onUpdate: function (s) { document.getElementById("railBar").style.width = (s.progress * 100) + "%"; } } });
+    },
+    "(max-width: 760px)": function () {
+      var track = document.getElementById("track");
+      track.style.overflowX = "auto"; track.style.scrollSnapType = "x mandatory"; track.style.paddingRight = "16px";
+      track.querySelectorAll(".look").forEach(function (l) { l.style.scrollSnapAlign = "start"; });
+      document.querySelector(".rail-pin").style.height = "auto";
+      document.querySelector(".rail-pin").style.paddingBlock = "4rem";
+    }
+  });
+
+  // D: stacked cards shrink as the next one arrives
+  var cards = gsap.utils.toArray("#stack .card");
+  cards.forEach(function (c, i) {
+    if (i === cards.length - 1) return;
+    gsap.to(c, { scale: 0.92, opacity: 0.55, ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 8%", scrub: true } });
+  });
+
+  // E: tape draws, numbers land
+  var path = document.getElementById("tapePath");
+  path.style.strokeDasharray = 1000; path.style.strokeDashoffset = 1000;
+  gsap.to(path, { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: ".tape-sec", start: "top top", end: "bottom bottom", scrub: 0.5,
+    onUpdate: function (s) { labels.forEach(function (l, i) { l.classList.toggle("on", s.progress > (i + 0.5) / labels.length * 0.92); }); } } });
+
+  // H: steps
+  ScrollTrigger.create({ trigger: ".steps-sec", start: "top top", end: "bottom bottom",
+    onUpdate: function (s) { var k = Math.min(steps.length - 1, Math.floor(s.progress * steps.length)); count.textContent = k + 1; steps.forEach(function (st, i) { st.classList.toggle("on", i === k); }); } });
+  steps[0].classList.add("on");
+})();
+</script>

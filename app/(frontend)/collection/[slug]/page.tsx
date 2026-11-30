@@ -11,6 +11,7 @@ import Link from "@/components/locale-link";
 import { getCountry } from "@/lib/country";
 import { savedProfiles } from "@/lib/customers";
 import { getDesign, getLook } from "@/lib/designs";
+import { APPOINTMENTS_OPEN } from "@/lib/features";
 import { getHouse } from "@/lib/house";
 import { whatsappLink } from "@/lib/house-format";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -168,7 +169,7 @@ export default async function DesignPage({ params }: Props) {
           <div className="flex flex-col gap-3">
             <p className="text-small text-muted-foreground">{t.fitHelp}</p>
             <div className="flex flex-wrap gap-2.5">
-              {view === "uae" ? (
+              {APPOINTMENTS_OPEN && view === "uae" ? (
                 <Link href="/appointments?type=fitting" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong px-4 text-small hover:bg-muted">
                   <NeedleIcon className="size-[18px] text-gold" />
                   {t.bookFitting}

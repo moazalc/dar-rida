@@ -1,67 +1,55 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 
 /**
- * Muted, looping background film with a pause button (it moves for more than
- * five seconds, so she must be able to stop it). The poster shows until the
- * first frame is ready, and the film starts paused for visitors who ask for
- * reduced motion.
+ * The atelier film behind the hero: muted, looping, no controls. A landscape
+ * cut for wide screens and a portrait cut for phones; the matching still sits
+ * underneath and stays on its own for visitors who ask for reduced motion.
+ *
+ * Kept hard to take: no controls, no download/picture-in-picture/cast menu, no
+ * right-click or drag, and the files under /film refuse to open on their own
+ * (proxy.ts). Anything a browser plays can still be screen-recorded, so this
+ * only stops the easy ways.
  */
-export function HeroVideo({
-  src,
-  poster,
-  className,
-  labels,
-  controlClassName,
-}: {
-  src: string;
-  poster: string;
-  className?: string;
-  labels: { pause: string; play: string };
-  controlClassName?: string;
-}) {
+export function HeroVideo({ className }: { className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) video.pause();
-    else void video.play().catch(() => {});
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    void video.play().catch(() => {});
   }, []);
 
-  const toggle = () => {
-    const video = ref.current;
-    if (!video) return;
-    if (video.paused) void video.play().catch(() => {});
-    else video.pause();
-  };
+  const block = (e: { preventDefault: () => void }) => e.preventDefault();
 
   return (
-    <>
+    <div className={className} onContextMenu={block} onDragStart={block} aria-hidden="true">
+      <picture>
+        <source media="(min-aspect-ratio: 4/5)" srcSet="/media/atelier-wide.jpg" />
+        <img src="/media/atelier-tall.jpg" alt="" draggable={false} className="absolute inset-0 size-full object-cover select-none" />
+      </picture>
       <video
         ref={ref}
-        className={className}
-        src={src}
-        poster={poster}
+        className={`pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-700 select-none ${shown ? "opacity-100" : "opacity-0"}`}
         muted
         loop
         playsInline
-        preload="metadata"
-        aria-hidden
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
-      <button
-        type="button"
-        onClick={toggle}
-        className={controlClassName}
+        preload="none"
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
+        disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
+        onPlaying={() => setShown(true)}
       >
-        {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4 rtl:-scale-x-100" />}
-        <span className="sr-only">{playing ? labels.pause : labels.play}</span>
-      </button>
-    </>
+        <source src="/film/atelier-wide.mp4" type="video/mp4" media="(min-aspect-ratio: 4/5)" />
+        <source src="/film/atelier-tall.mp4" type="video/mp4" />
+      </video>
+      {/* A clear layer over the film, so a long-press or right-click lands on nothing. */}
+      <div className="absolute inset-0" />
+    </div>
   );
 }

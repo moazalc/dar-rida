@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { APPOINTMENTS_OPEN } from "@/lib/features";
 import { AppointmentForm, type TypeCard } from "@/components/appointments/appointment-form";
 import { PageIntro, pageFrame } from "@/components/page-intro";
 import { APPOINTMENT_TYPES, appointmentTypes, type AppointmentType } from "@/lib/appointments";
@@ -9,6 +11,7 @@ import { getLocale } from "@/lib/i18n/locale";
 import { marketView } from "@/lib/markets";
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (!APPOINTMENTS_OPEN) return {};
   const t = (await getDictionary(await getLocale())).info.appointments;
   return { title: t.metaTitle, description: t.intro };
 }
@@ -19,6 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * once the owner has filled them in.
  */
 export default async function AppointmentsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  if (!APPOINTMENTS_OPEN) notFound();
   const raw = (await searchParams).type;
   const wanted = (Array.isArray(raw) ? raw[0] : raw) as AppointmentType | undefined;
   const locale = await getLocale();

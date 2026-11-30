@@ -686,7 +686,7 @@ const fr: PartialDictionary = {
       title: "Offrir une abaya",
       intro: "Une pièce faite pour elle seule. Voici comment fonctionne un cadeau.",
       sections: [
-        { title: "Ses mesures", body: ["Une abaya est coupée pour celle qui la porte : il vous faut ses mesures. Si vous ne les avez pas, elle peut prendre rendez-vous, ou demandez-nous comment procéder."] },
+        { title: "Ses mesures", body: ["Une abaya est coupée pour celle qui la porte : il vous faut ses mesures. Si vous ne les avez pas, demandez-nous comment procéder."] },
         { title: "Indiquer un cadeau", body: ["Au paiement, cochez « C’est un cadeau » et ajoutez un mot pour la carte. Nous ne mettons pas les prix dans la boîte."] },
         { title: "Où l’envoyer", body: ["Un cadeau est livré à son adresse dans le pays où vous faites vos achats. Pour l’envoyer dans un autre pays, choisissez d’abord ce pays."] },
       ],

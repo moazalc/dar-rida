@@ -26,6 +26,15 @@ const nextConfig: NextConfig = {
         source: "/media/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
+      {
+        // The hero film (public/film): kept in the visitor's browser only, never in a
+        // shared cache, so the proxy's same-site check (proxy.ts) always runs first.
+        source: "/film/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, max-age=86400" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
     ];
   },
   // fast-geoip reads its data files at runtime, which the file tracer can't see.

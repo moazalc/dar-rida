@@ -34,6 +34,20 @@ function passwordGate(request: NextRequest): NextResponse | null {
  * plain "page not found", so scanners never see a login page there.
  */
 export function proxy(request: NextRequest) {
+  // The hero film (public/film) plays only inside the site's own pages: opening
+  // the file in a tab, or from another site, gets "not found". It skips the
+  // password gate because Safari's video player never sends the password.
+  if (request.nextUrl.pathname.startsWith("/film/")) {
+    const dest = request.headers.get("sec-fetch-dest");
+    const site = request.headers.get("sec-fetch-site");
+    // Older browsers send neither header; they are let through rather than shown a blank hero.
+    const embedded = dest === null || dest === "video" || dest === "empty";
+    if (!embedded || (site !== null && site !== "same-origin")) {
+      return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.next();
+  }
+
   const locked = passwordGate(request);
   if (locked) return locked;
 

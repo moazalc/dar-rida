@@ -686,7 +686,7 @@ const de: PartialDictionary = {
       title: "Eine Abaya verschenken",
       intro: "Ein Stück, nur für sie gefertigt. So funktioniert ein Geschenk.",
       sections: [
-        { title: "Ihre Maße", body: ["Eine Abaya wird für die Trägerin zugeschnitten, Sie brauchen also ihre Maße. Wenn Sie sie nicht haben, kann sie einen Termin vereinbaren, oder fragen Sie uns, wie Sie vorgehen können."] },
+        { title: "Ihre Maße", body: ["Eine Abaya wird für die Trägerin zugeschnitten, Sie brauchen also ihre Maße. Wenn Sie sie nicht haben, fragen Sie uns, wie Sie vorgehen können."] },
         { title: "Als Geschenk markieren", body: ["Kreuzen Sie an der Kasse „Dies ist ein Geschenk“ an und fügen Sie eine Kartennachricht hinzu. Wir legen keine Preise in die Schachtel."] },
         { title: "Wohin es gehen kann", body: ["Ein Geschenk wird an ihre Adresse in dem Land geliefert, in dem Sie einkaufen. Für ein anderes Land wählen Sie zuerst dieses Land."] },
       ],

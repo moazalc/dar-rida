@@ -5,6 +5,7 @@ import { NeedleIcon, ParcelIcon, RulerIcon } from "@/components/icons";
 import Link from "@/components/locale-link";
 import { PageIntro, pageFrame } from "@/components/page-intro";
 import { statusAction } from "@/components/status-page";
+import { APPOINTMENTS_OPEN } from "@/lib/features";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/locale";
 
@@ -72,10 +73,12 @@ export default async function HowItWorksPage() {
               <RulerIcon className="size-4" aria-hidden="true" />
               {t.sizeGuide}
             </Link>
-            <Link href="/appointments" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-line-strong px-5 hover:bg-muted">
-              <NeedleIcon className="size-4" aria-hidden="true" />
-              {t.appointments}
-            </Link>
+            {APPOINTMENTS_OPEN && (
+              <Link href="/appointments" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-line-strong px-5 hover:bg-muted">
+                <NeedleIcon className="size-4" aria-hidden="true" />
+                {t.appointments}
+              </Link>
+            )}
           </div>
         </section>
       </div>

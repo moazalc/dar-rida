@@ -2,6 +2,7 @@ import { ComingSoon } from "@/components/coming-soon";
 import { WhatsAppIcon } from "@/components/icons";
 import Link from "@/components/locale-link";
 import { FooterMarketButton } from "@/components/navigation/footer-market-button";
+import { APPOINTMENTS_OPEN } from "@/lib/features";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Country } from "@/lib/markets";
 
@@ -32,7 +33,7 @@ export function SiteFooter({ dict, country, whatsappUrl }: { dict: Dictionary; c
         { href: "/faq", label: l.faq },
         { href: "/contact", label: l.contact },
         { href: "/care", label: l.careGuide },
-        { href: "/appointments", label: l.appointments },
+        ...(APPOINTMENTS_OPEN ? [{ href: "/appointments", label: l.appointments }] : []),
         { href: "/track", label: l.trackOrder },
       ],
     },

@@ -1,3 +1,4 @@
+import { APPOINTMENTS_OPEN } from "@/lib/features";
 import type { MetadataRoute } from "next";
 import { publishedLocales } from "@/lib/i18n/config";
 import { alternatesFor } from "@/lib/i18n/seo";
@@ -7,7 +8,7 @@ import { siteUrl } from "@/lib/stripe";
 /** The public pages and every design on sale, once per published language, each listing its other languages. */
 export const dynamic = "force-dynamic";
 
-const pages = ["", "/collection", "/how-it-works", "/size-guide", "/fabrics", "/appointments", "/shipping", "/returns", "/faq", "/contact", "/care", "/gifts", "/privacy", "/terms"];
+const pages = ["", "/collection", "/how-it-works", "/size-guide", "/fabrics", ...(APPOINTMENTS_OPEN ? ["/appointments"] : []), "/shipping", "/returns", "/faq", "/contact", "/care", "/gifts", "/privacy", "/terms"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();

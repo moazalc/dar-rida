@@ -688,7 +688,7 @@ const tr: PartialDictionary = {
       title: "Abaya hediye etmek",
       intro: "Yalnızca onun için yapılmış bir parça. Hediye şöyle işler.",
       sections: [
-        { title: "Onun ölçüleri", body: ["Abaya giyecek kişiye göre kesilir, bu yüzden onun ölçülerine ihtiyacınız var. Elinizde yoksa o randevu alabilir ya da nasıl ilerleyeceğinizi bize sorabilirsiniz."] },
+        { title: "Onun ölçüleri", body: ["Abaya giyecek kişiye göre kesilir, bu yüzden onun ölçülerine ihtiyacınız var. Elinizde yoksa nasıl ilerleyeceğinizi bize sorabilirsiniz."] },
         { title: "Hediye olarak işaretleme", body: ["Ödeme sırasında “Bu bir hediye” seçeneğini işaretleyin ve kart için not ekleyin. Fiyatları kutuya koymayız."] },
         { title: "Nereye gidebilir", body: ["Hediye, alışveriş yaptığınız ülkedeki adresine teslim edilir. Başka bir ülkeye göndermek için önce o ülkeyi seçin."] },
       ],

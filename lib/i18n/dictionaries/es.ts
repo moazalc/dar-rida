@@ -687,7 +687,7 @@ const es: PartialDictionary = {
       title: "Regalar una abaya",
       intro: "Una pieza hecha solo para ella. Así funciona un regalo.",
       sections: [
-        { title: "Sus medidas", body: ["Una abaya se corta para quien la lleva, así que necesitas sus medidas. Si no las tienes, ella puede reservar una cita, o pregúntanos cómo hacerlo."] },
+        { title: "Sus medidas", body: ["Una abaya se corta para quien la lleva, así que necesitas sus medidas. Si no las tienes, pregúntanos cómo hacerlo."] },
         { title: "Marcarlo como regalo", body: ["Al pagar, marca «Es un regalo» y añade un mensaje para la tarjeta. No ponemos los precios en la caja."] },
         { title: "Adónde puede ir", body: ["Un regalo se entrega en su dirección dentro del país en el que compras. Para enviarlo a otro país, elige primero ese país."] },
       ],
