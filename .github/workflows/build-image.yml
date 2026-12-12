@@ -1,12 +1,14 @@
-# Builds the Docker image for an environment branch and pushes it to GHCR.
-# The server never builds: its update script pulls the image tagged with the
-# branch name and restarts the app.
+# Builds the Docker image for an environment branch and sends it straight to
+# the cloud server over SSH (no registry). It arrives as
 #
-#   staging    -> ghcr.io/moazalc/dar-rida:staging     (https://staging.darrida.net)
-#   production -> ghcr.io/moazalc/dar-rida:production  (https://darrida.net)
+#   dar-rida:staging     + dar-rida:staging-sha-<7>       (https://staging.darrida.net)
+#   dar-rida:production  + dar-rida:production-sha-<7>    (https://darrida.net)
 #
-# Every build is also tagged with its commit (sha-<7 chars>) so a deploy can be
-# rolled back to any earlier build.
+# Nothing goes live here: on the server, `update darrida-<branch>` (or
+# `deploy darrida <branch>` from a PC) switches the site to the new build.
+#
+# Needs the repository secret CLOUD_SSH_KEY: a key that the server only lets
+# run /usr/local/bin/ci-load (it can load images and nothing else).
 name: Build image
 
 on:
@@ -20,10 +22,10 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/dar-rida
+  CLOUD_HOST: 159.173.145.233
+  CLOUD_HOST_KEY: "159.173.145.233 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP4sgMxlIf0RdeGx2HcHLjiZt5dDKp7LQxIDtiDtw1uO"
 
 jobs:
   build:
@@ -41,26 +43,31 @@ jobs:
             production) echo "site_url=https://darrida.net" >> "$GITHUB_OUTPUT" ;;
             staging)    echo "site_url=https://staging.darrida.net" >> "$GITHUB_OUTPUT" ;;
           esac
-          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "tag=${{ github.ref_name }}-sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/build-push-action@v6
         with:
           context: .
           target: runner
           platforms: linux/amd64
-          push: true
+          load: true
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ steps.env.outputs.site_url }}
           tags: |
-            ${{ env.IMAGE }}:${{ github.ref_name }}
-            ${{ env.IMAGE }}:${{ github.ref_name }}-sha-${{ steps.env.outputs.short_sha }}
+            dar-rida:${{ github.ref_name }}
+            dar-rida:${{ steps.env.outputs.tag }}
           cache-from: type=gha,scope=${{ github.ref_name }}
           cache-to: type=gha,scope=${{ github.ref_name }},mode=max
+
+      - name: Send to the server
+        env:
+          CLOUD_SSH_KEY: ${{ secrets.CLOUD_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$CLOUD_SSH_KEY" > ~/.ssh/cloud && chmod 600 ~/.ssh/cloud
+          echo "$CLOUD_HOST_KEY" > ~/.ssh/known_hosts
+          docker save dar-rida:${{ github.ref_name }} dar-rida:${{ steps.env.outputs.tag }} \
+            | gzip -1 \
+            | ssh -i ~/.ssh/cloud -o IdentitiesOnly=yes ubuntu@"$CLOUD_HOST"
